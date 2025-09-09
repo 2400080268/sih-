@@ -79,11 +79,11 @@ export const howToGuides = [
     {
       id: "guide3",
       title: "How to get a fee concession?",
-      content": "1. Inquire at your college's student welfare or accounts office about available fee concession schemes (e.g., for economically weaker sections). 2. Obtain the specific application form. 3. Collect required documents, which usually include a family income certificate issued by a competent authority. 4. Submit the filled form and documents. 5. The college committee will review applications and grant concessions to deserving students."
+      content: "1. Inquire at your college's student welfare or accounts office about available fee concession schemes (e.g., for economically weaker sections). 2. Obtain the specific application form. 3. Collect required documents, which usually include a family income certificate issued by a competent authority. 4. Submit the filled form and documents. 5. The college committee will review applications and grant concessions to deserving students."
     },
     {
       id: "guide4",
       title: "How to register for backlog/supplementary exams?",
-      content": "1. Look for the official notification from the examination department on the college website or notice board. 2. Note the registration dates and the fee per subject. 3. Fill out the registration form available online or at the department office. 4. Pay the required fees through the specified mode (online or bank challan). 5. Submit the form and fee receipt. 6. Check the exam schedule once it's published."
+      content: "1. Look for the official notification from the examination department on the college website or notice board. 2. Note the registration dates and the fee per subject. 3. Fill out the registration form available online or at the department office. 4. Pay the required fees through the specified mode (online or bank challan). 5. Submit the form and fee receipt. 6. Check the exam schedule once it's published."
     }
 ];

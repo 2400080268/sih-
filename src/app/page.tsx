@@ -1,8 +1,8 @@
-import { OnboardingForm } from '@/components/onboarding-form';
+import { LoginForm } from '@/components/login-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Logo } from '@/components/logo';
 
-export default function OnboardingPage() {
+export default function LoginPage() {
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-background p-4 md:p-8">
       <div className="w-full max-w-md">
@@ -13,13 +13,11 @@ export default function OnboardingPage() {
               Welcome to Campus Compass
             </CardTitle>
             <CardDescription className="font-body text-base">
-              Your all-in-one platform for academic success.
-              <br />
-              Tell us a bit about yourself to get started.
+              Sign in to your account to continue.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <OnboardingForm />
+            <LoginForm />
           </CardContent>
         </Card>
       </div>
