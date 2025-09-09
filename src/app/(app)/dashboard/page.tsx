@@ -1,9 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { dashboardData } from "@/lib/data";
+import { getDeadlines, getSubjects } from "@/services/dashboard";
 import { ListTodo, BookOpenCheck, CalendarClock } from "lucide-react";
 import { format } from 'date-fns';
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const deadlines = await getDeadlines();
+  const subjects = await getSubjects();
+
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -19,7 +22,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {dashboardData.deadlines.map((item) => (
+              {deadlines.map((item) => (
                 <div key={item.id} className="flex items-start justify-between">
                   <p className="font-medium">{item.title}</p>
                   <p className="text-sm text-muted-foreground">{format(new Date(item.due), 'MMM dd')}</p>
@@ -36,7 +39,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-                {dashboardData.subjects.map((item) => (
+                {subjects.map((item) => (
                     <div key={item.id} className="flex items-center justify-between rounded-md bg-secondary p-3">
                         <p className="font-semibold">{item.name}</p>
                         <p className="text-xs font-mono text-muted-foreground">{item.code}</p>

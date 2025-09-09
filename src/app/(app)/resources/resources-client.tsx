@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Download, File, Loader2, Upload } from 'lucide-reac
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { resources as initialResources } from '@/lib/data';
+import type { Resource } from '@/services/resources';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -13,9 +13,11 @@ import { Label } from '@/components/ui/label';
 import { uploadDocumentForAITutor } from '@/ai/flows/upload-document-for-ai-tutor';
 import { useToast } from '@/hooks/use-toast';
 
-type Resource = typeof initialResources[0];
+type ResourcesClientProps = {
+  initialResources: Resource[];
+};
 
-export function ResourcesClient() {
+export function ResourcesClient({ initialResources }: ResourcesClientProps) {
   const [resources, setResources] = useState(initialResources);
   const [isUploadDialogOpen, setUploadDialogOpen] = useState(false);
   const [isUploading, setUploading] = useState(false);

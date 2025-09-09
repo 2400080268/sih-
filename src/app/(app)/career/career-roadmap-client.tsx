@@ -11,18 +11,18 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { careerRoadmaps } from '@/lib/data';
 import { Progress } from '@/components/ui/progress';
+import type { CareerRoadmap, RoadmapItem } from '@/services/career';
 
-type Roadmap = {
-  id: string;
-  text: string;
-  completed: boolean;
+type Roadmap = RoadmapItem;
+
+type CareerPath = keyof CareerRoadmap;
+
+type CareerRoadmapClientProps = {
+  careerRoadmaps: CareerRoadmap;
 };
 
-type CareerPath = keyof typeof careerRoadmaps;
-
-export function CareerRoadmapClient() {
+export function CareerRoadmapClient({ careerRoadmaps }: CareerRoadmapClientProps) {
   const [selectedCareer, setSelectedCareer] = useState<CareerPath>('Software Engineer');
   const [roadmap, setRoadmap] = useState<Roadmap[]>(careerRoadmaps[selectedCareer]);
 

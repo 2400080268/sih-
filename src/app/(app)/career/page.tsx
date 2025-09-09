@@ -1,6 +1,8 @@
 import { CareerRoadmapClient } from "./career-roadmap-client";
+import { getCareerRoadmaps } from "@/services/career";
 
-export default function CareerPage() {
+export default async function CareerPage() {
+  const roadmaps = await getCareerRoadmaps();
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -9,7 +11,7 @@ export default function CareerPage() {
           Choose a career goal and get a clear path to achieve it.
         </p>
       </div>
-      <CareerRoadmapClient />
+      <CareerRoadmapClient careerRoadmaps={roadmaps} />
     </div>
   );
 }

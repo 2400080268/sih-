@@ -1,6 +1,8 @@
 import { ResourcesClient } from "./resources-client";
+import { getResources } from "@/services/resources";
 
-export default function ResourcesPage() {
+export default async function ResourcesPage() {
+  const resources = await getResources();
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -9,7 +11,7 @@ export default function ResourcesPage() {
           Find, share, and rate study materials uploaded by your peers.
         </p>
       </div>
-      <ResourcesClient />
+      <ResourcesClient initialResources={resources} />
     </div>
   );
 }

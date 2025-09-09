@@ -1,7 +1,8 @@
 import { ScholarshipsList } from './scholarships-list';
-import { scholarships as allScholarships } from '@/lib/data';
+import { getScholarships } from '@/services/scholarships';
 
-export default function ScholarshipsPage() {
+export default async function ScholarshipsPage() {
+  const allScholarships = await getScholarships();
   return (
     <div className="flex flex-col gap-8">
       <div>

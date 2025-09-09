@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { internships } from "@/lib/data";
+import { getInternships } from "@/services/internships";
 import { ExternalLink, Building2 } from "lucide-react";
 
-export default function InternshipsPage() {
+export default async function InternshipsPage() {
+  const internships = await getInternships();
   return (
     <div className="flex flex-col gap-8">
       <div>

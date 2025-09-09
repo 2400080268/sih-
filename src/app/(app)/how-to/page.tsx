@@ -1,7 +1,8 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { howToGuides } from "@/lib/data";
+import { getHowToGuides } from "@/services/guides";
 
-export default function HowToPage() {
+export default async function HowToPage() {
+  const howToGuides = await getHowToGuides();
   return (
     <div className="flex flex-col gap-8 max-w-4xl mx-auto">
       <div>

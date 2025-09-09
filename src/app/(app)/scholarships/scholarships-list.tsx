@@ -7,9 +7,7 @@ import { ExternalLink, Search, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import type { scholarships } from '@/lib/data';
-
-type Scholarship = (typeof scholarships)[0];
+import type { Scholarship } from '@/services/scholarships';
 
 export function ScholarshipsList({ allScholarships }: { allScholarships: Scholarship[] }) {
   const [searchTerm, setSearchTerm] = useState('');
