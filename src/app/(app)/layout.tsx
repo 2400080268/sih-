@@ -12,6 +12,7 @@ import {
   LogOut,
   User,
   Settings,
+  Megaphone,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -32,6 +33,7 @@ import { Logo } from '@/components/logo';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/community', icon: Megaphone, label: 'Community' },
   { href: '/resources', icon: BookCopy, label: 'Resources' },
   { href: '/tutor', icon: Bot, label: 'AI Tutor' },
   { href: '/scholarships', icon: GraduationCap, label: 'Scholarships' },
