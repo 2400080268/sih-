@@ -33,7 +33,7 @@ import { Logo } from '@/components/logo';
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/resources', icon: BookCopy, label: 'Resources' },
-  { href: 'https://notebooklm.google.com/', icon: Bot, label: 'AI Tutor', external: true },
+  { href: '/tutor', icon: Bot, label: 'AI Tutor' },
   { href: '/scholarships', icon: GraduationCap, label: 'Scholarships' },
   { href: '/internships', icon: Briefcase, label: 'Internships' },
   { href: '/career', icon: Map, label: 'Career Roadmap' },
@@ -58,12 +58,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === item.href && !item.external}
+                  isActive={pathname === item.href}
                   tooltip={{
                     children: item.label,
                   }}
                 >
-                  <Link href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined}>
+                  <Link href={item.href}>
                     <item.icon />
                     <span>{item.label}</span>
                   </Link>
