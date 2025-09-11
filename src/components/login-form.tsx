@@ -16,7 +16,7 @@ import { validateUserCredentials } from '@/services/users';
 import { useState } from 'react';
 
 const formSchema = z.object({
-  universityId: z.string().min(1, { message: 'University ID is required.' }),
+  email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(1, { message: 'Password is required.' }),
 });
 
@@ -27,7 +27,7 @@ export function LoginForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      universityId: '',
+      email: '',
       password: '',
     },
   });
@@ -35,7 +35,7 @@ export function LoginForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setSubmitting(true);
     try {
-      const user = await validateUserCredentials(values.universityId, values.password);
+      const user = await validateUserCredentials(values.email, values.password);
       if (user) {
         toast({
           title: 'Login Successful',
@@ -46,7 +46,7 @@ export function LoginForm() {
         toast({
           variant: 'destructive',
           title: 'Login Failed',
-          description: 'Invalid University ID or password.',
+          description: 'Invalid email or password.',
         });
       }
     } catch (error) {
@@ -66,12 +66,12 @@ export function LoginForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <FormField
           control={form.control}
-          name="universityId"
+          name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>University ID</FormLabel>
+              <FormLabel>Email Address</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. 2100031234" {...field} disabled={isSubmitting} />
+                <Input placeholder="e.g. ananya.sharma@example.com" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>

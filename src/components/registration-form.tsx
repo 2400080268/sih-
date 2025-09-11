@@ -30,6 +30,7 @@ const formSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
   email: z.string().email({ message: 'Please enter a valid email address.' }),
   university: z.string().min(1, { message: 'Please select your university.' }),
+  universityId: z.string().min(1, { message: 'University ID is required.' }),
   dob: z.string().min(1, { message: 'Date of birth is required.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   confirmPassword: z.string()
@@ -44,7 +45,7 @@ export function RegistrationForm() {
   const [step, setStep] = useState(1);
   const [universities, setUniversities] = useState<string[]>([]);
   const [isSubmitting, setSubmitting] = useState(false);
-  const [newUser, setNewUser] = useState<User | null>(null);
+  const [isSuccess, setSuccess] = useState(false);
 
   useEffect(() => {
     async function fetchUniversities() {
@@ -60,6 +61,7 @@ export function RegistrationForm() {
       name: '',
       email: '',
       university: '',
+      universityId: '',
       dob: '',
       password: '',
       confirmPassword: '',
@@ -73,7 +75,7 @@ export function RegistrationForm() {
     if (step === 1) {
       isValid = await trigger(["name", "email"]);
     } else if (step === 2) {
-      isValid = await trigger(["university", "dob"]);
+      isValid = await trigger(["university", "universityId", "dob"]);
     }
     if (isValid) {
       setStep(step + 1);
@@ -99,13 +101,13 @@ export function RegistrationForm() {
         name: values.name,
         email: values.email,
         university: values.university,
+        universityId: values.universityId,
         dob: formattedDate.toISOString(),
         password: values.password
       });
       
       console.log('Simulating sending welcome email to:', values.email);
-
-      setNewUser(createdUser);
+      setSuccess(true);
 
     } catch (error) {
         console.error("Registration failed:", error);
@@ -124,17 +126,13 @@ export function RegistrationForm() {
 
   return (
     <>
-      <AlertDialog open={!!newUser}>
+      <AlertDialog open={isSuccess}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Registration Successful!</AlertDialogTitle>
             <AlertDialogDescription>
-              Congratulations on joining Campus Compass! Please use the following University ID to sign in.
-              <div className="my-4 p-3 rounded-md bg-secondary text-center">
-                <p className="text-sm text-muted-foreground">Your University ID is:</p>
-                <p className="text-lg font-bold text-primary">{newUser?.universityId}</p>
-              </div>
-              A welcome email has been sent to {newUser?.email}.
+              Congratulations on joining Campus Compass! You can now sign in with your email and password.
+              A welcome email has been sent to your address.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -198,6 +196,19 @@ export function RegistrationForm() {
                         ))}
                       </SelectContent>
                     </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="universityId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>University ID</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. 2100031234" {...field} disabled={isSubmitting} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

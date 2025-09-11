@@ -60,8 +60,8 @@ export async function getAvailableUniversities(): Promise<string[]> {
     return availableUniversities;
 }
 
-export async function validateUserCredentials(universityId: string, password_provided: string): Promise<User | undefined> {
-    const user = users.find(u => u.universityId === universityId && u.password === password_provided);
+export async function validateUserCredentials(email: string, password_provided: string): Promise<User | undefined> {
+    const user = users.find(u => u.email === email && u.password === password_provided);
     return user;
 }
 
@@ -84,6 +84,7 @@ const CreateUserSchema = z.object({
   name: z.string(),
   email: z.string().email(),
   university: z.string(),
+  universityId: z.string(),
   dob: z.string(),
   password: z.string(),
 });
@@ -95,17 +96,13 @@ export async function createUser(data: CreateUserInput): Promise<User> {
   const validatedData = CreateUserSchema.parse(data);
 
   // Check if user already exists
-  const existingUser = users.find(user => user.email === validatedData.email);
-  if (existingUser) {
-    console.warn('Attempted to create a user with an existing email:', validatedData.email);
-    return existingUser;
+  if (users.some(user => user.email === validatedData.email)) {
+    throw new Error('A user with this email already exists.');
   }
 
   const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
   const initials = validatedData.name.split(' ').map(n => n[0]).join('').toUpperCase();
   const enrollmentYear = new Date().getFullYear();
-  // Generate a mock university ID. In a real scenario, this would be officially assigned.
-  const universityId = `${enrollmentYear % 100}000${newId}`;
 
 
   const newUser: User = {
@@ -113,11 +110,11 @@ export async function createUser(data: CreateUserInput): Promise<User> {
     name: validatedData.name,
     email: validatedData.email,
     university: validatedData.university,
+    universityId: validatedData.universityId,
     dob: validatedData.dob,
     password: validatedData.password, // Remember: In a real app, HASH this password!
     initials: initials,
     avatarUrl: `https://picsum.photos/seed/${newId}/100`, // Placeholder avatar
-    universityId: universityId, 
     branch: 'Not Specified',
     year: '1st Year',
     enrollmentYear: enrollmentYear,
