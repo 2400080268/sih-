@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,11 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { CalendarIcon, ArrowLeft } from 'lucide-react';
-import { Calendar } from './ui/calendar';
-import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { ArrowLeft } from 'lucide-react';
 import { createUser } from '@/services/users';
 import { useState } from 'react';
 import { Progress } from './ui/progress';
@@ -23,9 +20,7 @@ const formSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
   email: z.string().email({ message: 'Please enter a valid email address.' }),
   university: z.string().min(1, { message: 'University name is required.' }),
-  dob: z.date({
-    required_error: "A date of birth is required.",
-  }),
+  dob: z.string().min(1, { message: 'Date of birth is required.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   confirmPassword: z.string()
 }).refine(data => data.password === data.confirmPassword, {
@@ -44,6 +39,7 @@ export function RegistrationForm() {
       name: '',
       email: '',
       university: '',
+      dob: '',
       password: '',
       confirmPassword: '',
     },
@@ -73,7 +69,7 @@ export function RegistrationForm() {
         name: values.name,
         email: values.email,
         university: values.university,
-        dob: values.dob.toISOString(),
+        dob: new Date(values.dob).toISOString(),
         password: values.password
       });
       
@@ -154,39 +150,11 @@ export function RegistrationForm() {
               control={form.control}
               name="dob"
               render={({ field }) => (
-                <FormItem className="flex flex-col">
+                <FormItem>
                   <FormLabel>Date of Birth</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "w-full pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, "PPP")
-                          ) : (
-                            <span>Pick a date</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        disabled={(date) =>
-                          date > new Date() || date < new Date("1900-01-01")
-                        }
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
+                  <FormControl>
+                    <Input placeholder="YYYY-MM-DD" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
