@@ -13,7 +13,7 @@ import {
 import { clearSession } from '@/services/session';
 import type { LucideIcon } from 'lucide-react';
 
-function LogoutButton() {
+export function LogoutButton() {
   const router = useRouter();
 
   const handleLogout = async (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -33,7 +33,7 @@ function LogoutButton() {
   )
 }
 
-function NavItemWrapper({ href, children }: { href: string; children: React.ReactNode }) {
+export function NavItemWrapper({ href, children }: { href: string; children: React.ReactNode }) {
     const pathname = usePathname();
 
     return (
@@ -44,9 +44,4 @@ function NavItemWrapper({ href, children }: { href: string; children: React.Reac
             {children}
         </SidebarMenuButton>
     )
-}
-
-export const AppLayoutClient = {
-    LogoutButton,
-    NavItemWrapper
 }
