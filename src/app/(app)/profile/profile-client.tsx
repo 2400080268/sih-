@@ -100,11 +100,7 @@ export function ProfileClient({ user: initialUser }: { user: UserProfile }) {
                     </div>
                     <div className="space-y-1 rounded-md border p-4">
                         <Label htmlFor="email" className="text-sm font-medium text-muted-foreground">Email Address</Label>
-                        {isEditing ? (
-                            <Input id="email" name="email" value={user.email} onChange={handleInputChange} />
-                        ) : (
-                            <p className="font-semibold">{user.email}</p>
-                        )}
+                        <p className="font-semibold">{user.email}</p>
                     </div>
                     <div className="space-y-1 rounded-md border p-4">
                         <Label htmlFor="dob" className="text-sm font-medium text-muted-foreground">Date of Birth</Label>
