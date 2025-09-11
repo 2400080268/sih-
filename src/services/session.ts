@@ -11,7 +11,7 @@ export async function createSession(userId: number): Promise<void> {
   const sessionId = uuidv4();
   const expires = new Date(Date.now() + 60 * 60 * 24 * 7 * 1000); // 1 week from now
 
-  const newSession: Session = { sessionId, userId, expires: expires.toISOString() as any };
+  const newSession: Session = { sessionId, userId, expires: expires.toISOString() };
 
   try {
     const db = await readDb();

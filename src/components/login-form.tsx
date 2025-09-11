@@ -10,7 +10,6 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Separator } from './ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { validateUserCredentials } from '@/services/users';
 import { useState } from 'react';
