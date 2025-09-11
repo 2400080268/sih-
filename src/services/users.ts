@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { z } from 'zod';
@@ -60,7 +61,8 @@ export async function getAvailableUniversities(): Promise<string[]> {
 }
 
 export async function validateUserCredentials(universityId: string, password_provided: string): Promise<User | undefined> {
-    const user = users.find(u => u.universityId === universityId && u.password === password_provided);
+    const allUsers = await getAllUsers();
+    const user = allUsers.find(u => u.universityId === universityId && u.password === password_provided);
     return user;
 }
 
@@ -94,8 +96,10 @@ export async function createUser(data: CreateUserInput): Promise<User> {
   const validatedData = CreateUserSchema.parse(data);
 
   // Check if user already exists
-  if (users.some(user => user.email === validatedData.email)) {
-    throw new Error('A user with this email already exists.');
+  const existingUser = users.find(user => user.email === validatedData.email);
+  if (existingUser) {
+    console.warn('Attempted to create a user with an existing email:', validatedData.email);
+    return existingUser;
   }
 
   const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
