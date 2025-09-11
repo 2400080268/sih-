@@ -56,28 +56,36 @@ const users: User[] = [
     }
 ];
 
+// In-memory store for newly created users to persist across requests in a dev environment.
+// This is a workaround for the stateless nature of server actions.
+if (typeof global.globalUsers === 'undefined') {
+  global.globalUsers = users;
+}
+const userStore: User[] = global.globalUsers;
+
+
 export async function getAvailableUniversities(): Promise<string[]> {
     return availableUniversities;
 }
 
 export async function validateUserCredentials(email: string, password_provided: string): Promise<User | undefined> {
-    const user = users.find(u => u.email === email && u.password === password_provided);
+    const user = userStore.find(u => u.email === email && u.password === password_provided);
     return user;
 }
 
 
 export async function getUserById(id: number): Promise<User | undefined> {
-    return users.find(user => user.id === id);
+    return userStore.find(user => user.id === id);
 }
 
 export async function getMainUserProfile(): Promise<User | undefined> {
     // For this demo, we'll assume the main user is the one with ID 3.
     // In a real app, this would be the currently logged-in user.
-    return users.find(user => user.id === 3);
+    return userStore.find(user => user.id === 3);
 }
 
 export async function getAllUsers(): Promise<User[]> {
-    return users;
+    return userStore;
 }
 
 const CreateUserSchema = z.object({
@@ -96,11 +104,14 @@ export async function createUser(data: CreateUserInput): Promise<User> {
   const validatedData = CreateUserSchema.parse(data);
 
   // Check if user already exists
-  if (users.some(user => user.email === validatedData.email)) {
-    throw new Error('A user with this email already exists.');
+  if (userStore.some(user => user.email === validatedData.email)) {
+    // Instead of throwing an error, we can just return the existing user
+    // or handle it as a silent failure, but for now we prevent app crash
+    console.warn('A user with this email already exists.');
+    return userStore.find(user => user.email === validatedData.email)!;
   }
 
-  const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
+  const newId = userStore.length > 0 ? Math.max(...userStore.map(u => u.id)) + 1 : 1;
   const initials = validatedData.name.split(' ').map(n => n[0]).join('').toUpperCase();
   const enrollmentYear = new Date().getFullYear();
 
@@ -120,9 +131,9 @@ export async function createUser(data: CreateUserInput): Promise<User> {
     enrollmentYear: enrollmentYear,
   };
 
-  users.push(newUser);
+  userStore.push(newUser);
   console.log("New user created:", newUser);
-  console.log("Current user database:", users);
+  console.log("Current user database:", userStore);
 
   return newUser;
 }
