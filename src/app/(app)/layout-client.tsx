@@ -33,26 +33,20 @@ function LogoutButton() {
   )
 }
 
-function NavItem({ href, icon: Icon, label }: { href: string, icon: LucideIcon, label: string }) {
+function NavItemWrapper({ href, children }: { href: string; children: React.ReactNode }) {
     const pathname = usePathname();
 
     return (
         <SidebarMenuButton
             asChild
             isActive={pathname === href}
-            tooltip={{
-            children: label,
-            }}
         >
-            <Link href={href}>
-                <Icon />
-                <span>{label}</span>
-            </Link>
+            {children}
         </SidebarMenuButton>
     )
 }
 
 export const AppLayoutClient = {
     LogoutButton,
-    NavItem
+    NavItemWrapper
 }

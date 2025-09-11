@@ -58,9 +58,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {navItems.map((item) => (
-              <AppLayoutClient.NavItem key={item.href} href={item.href} icon={item.icon} label={item.label} />
-            ))}
+             {navItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <AppLayoutClient.NavItemWrapper href={item.href}>
+                     <Link href={item.href} className="flex w-full items-center gap-2" title={item.label}>
+                        <item.icon />
+                        <span>{item.label}</span>
+                     </Link>
+                  </AppLayoutClient.NavItemWrapper>
+                </SidebarMenuItem>
+              ))}
           </SidebarMenu>
         </SidebarContent>
         <SidebarSeparator />
@@ -79,12 +86,22 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 </SidebarMenuButton>
               </SidebarMenuItem>
             )}
-             <SidebarMenuItem>
-                <AppLayoutClient.NavItem href="/profile" icon={User} label="Profile" />
-              </SidebarMenuItem>
-             <SidebarMenuItem>
-                <AppLayoutClient.NavItem href="/settings" icon={Settings} label="Settings" />
-              </SidebarMenuItem>
+            <SidebarMenuItem>
+                 <AppLayoutClient.NavItemWrapper href="/profile">
+                    <Link href="/profile" className="flex w-full items-center gap-2" title="Profile">
+                        <User/>
+                        <span>Profile</span>
+                    </Link>
+                 </AppLayoutClient.NavItemWrapper>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <AppLayoutClient.NavItemWrapper href="/settings">
+                    <Link href="/settings" className="flex w-full items-center gap-2" title="Settings">
+                        <Settings/>
+                        <span>Settings</span>
+                    </Link>
+                 </AppLayoutClient.NavItemWrapper>
+            </SidebarMenuItem>
             <SidebarMenuItem>
                 <AppLayoutClient.LogoutButton />
             </SidebarMenuItem>
