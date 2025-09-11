@@ -40,6 +40,14 @@ const navItems = [
 ];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  // This is a temporary solution for the demo to ensure a session is always active.
+  // In a real application, this would be handled by a proper login flow.
+  let session = await getSession();
+  if (!session) {
+    // Default to user Ananya Sharma (id: 3) if no session is found.
+    await createSession(3); 
+  }
+  
   const user = await getMainUserProfile();
 
   return (
