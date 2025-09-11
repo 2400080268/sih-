@@ -94,6 +94,21 @@ export async function getAllUsers(): Promise<User[]> {
     return userStore;
 }
 
+export async function updateUser(id: number, data: Partial<User>): Promise<User> {
+    const userIndex = userStore.findIndex(u => u.id === id);
+    if (userIndex === -1) {
+        throw new Error('User not found');
+    }
+    
+    const updatedUser = { ...userStore[userIndex], ...data };
+    userStore[userIndex] = updatedUser;
+    
+    console.log("Updated user:", updatedUser);
+    console.log("Current user database:", userStore);
+    
+    return updatedUser;
+}
+
 const CreateUserSchema = z.object({
   name: z.string(),
   email: z.string().email(),
