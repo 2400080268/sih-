@@ -10,6 +10,8 @@ export type UserProfile = {
     branch: string;
     year: string;
     enrollmentYear: number;
+    dob: string;
+    university: string;
 };
 
 export async function getUserProfile(): Promise<UserProfile> {
@@ -21,6 +23,8 @@ export async function getUserProfile(): Promise<UserProfile> {
         email: 'ananya.sharma@university.edu',
         branch: 'Computer Science & Engineering',
         year: '3rd Year',
-        enrollmentYear: 2021
+        enrollmentYear: 2021,
+        dob: '2003-05-15',
+        university: 'Indian Institute of Technology, Delhi'
     };
 }

@@ -2,6 +2,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getUserProfile } from "@/services/profile";
+import { format } from "date-fns";
 
 export default async function ProfilePage() {
     const user = await getUserProfile();
@@ -28,8 +29,16 @@ export default async function ProfilePage() {
                 </CardHeader>
                 <CardContent className="grid gap-4 md:grid-cols-2">
                    <div className="rounded-md border p-4">
+                        <p className="text-sm font-medium text-muted-foreground">University</p>
+                        <p className="font-semibold">{user.university}</p>
+                   </div>
+                   <div className="rounded-md border p-4">
                         <p className="text-sm font-medium text-muted-foreground">Email Address</p>
                         <p className="font-semibold">{user.email}</p>
+                   </div>
+                   <div className="rounded-md border p-4">
+                        <p className="text-sm font-medium text-muted-foreground">Date of Birth</p>
+                        <p className="font-semibold">{format(new Date(user.dob), "MMMM dd, yyyy")}</p>
                    </div>
                    <div className="rounded-md border p-4">
                         <p className="text-sm font-medium text-muted-foreground">Branch</p>
