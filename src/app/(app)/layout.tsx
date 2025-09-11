@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import {
@@ -40,7 +39,7 @@ const navItems = [
   { href: '/scholarships', icon: GraduationCap, label: 'Scholarships' },
   { href: '/internships', icon: Briefcase, label: 'Internships' },
   { href: '/career', icon: Map, label: 'Career Roadmap' },
-  { href: '/how-to', icon: HelpCircle, label: 'Non-academic Challenges' },
+  { href: '/how-to', icon: HelpCircle, label: 'Help & Support' },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

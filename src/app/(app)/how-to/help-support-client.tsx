@@ -21,8 +21,8 @@ export function HelpAndSupportClient({ guides }: { guides: Guide[] }) {
     if (!issueDescription.trim()) {
       toast({
         variant: 'destructive',
-        title: 'Challenge description is empty',
-        description: 'Please describe your challenge before submitting.',
+        title: 'Issue description is empty',
+        description: 'Please describe your issue before submitting.',
       });
       return;
     }
@@ -75,17 +75,17 @@ export function HelpAndSupportClient({ guides }: { guides: Guide[] }) {
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>Describe Your Challenge</DialogTitle>
+                <DialogTitle>Describe Your Issue</DialogTitle>
                 <DialogDescription>
-                  Describe your challenge below. A senior student will review it and schedule a meeting with you.
+                  Describe your issue below. A senior student will review it and schedule a meeting with you.
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid w-full gap-1.5">
-                  <Label htmlFor="issue-description">Your Challenge</Label>
+                  <Label htmlFor="issue-description">Your Issue</Label>
                   <Textarea
                     id="issue-description"
-                    placeholder="Please provide details about your non-academic challenge..."
+                    placeholder="Please provide details about your issue..."
                     value={issueDescription}
                     onChange={(e) => setIssueDescription(e.target.value)}
                     rows={5}
