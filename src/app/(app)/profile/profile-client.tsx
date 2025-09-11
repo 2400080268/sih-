@@ -214,4 +214,3 @@ export function ProfileClient({ user }: { user: UserProfile }) {
     </Card>
   );
 }
-

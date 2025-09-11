@@ -87,6 +87,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </SidebarMenuItem>
             )}
             <SidebarMenuItem>
+                <NavItemWrapper href="/profile">
+                    <Link href="/profile" className="flex w-full items-center gap-2" title="Profile">
+                        <User/>
+                        <span>Profile</span>
+                    </Link>
+                 </NavItemWrapper>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
                 <NavItemWrapper href="/settings">
                     <Link href="/settings" className="flex w-full items-center gap-2" title="Settings">
                         <Settings/>
