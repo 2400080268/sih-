@@ -1,8 +1,12 @@
+
 import { getHowToGuides } from "@/services/guides";
+import { getTicketsForCurrentUser } from "@/services/tickets";
 import { HelpAndSupportClient } from "./help-support-client";
 
 export default async function HelpAndSupportPage() {
   const howToGuides = await getHowToGuides();
+  const userTickets = await getTicketsForCurrentUser();
+
   return (
     <div className="flex flex-col gap-8 max-w-4xl mx-auto">
       <div>
@@ -12,7 +16,7 @@ export default async function HelpAndSupportPage() {
         </p>
       </div>
 
-      <HelpAndSupportClient guides={howToGuides} />
+      <HelpAndSupportClient guides={howToGuides} initialTickets={userTickets} />
     </div>
   );
 }

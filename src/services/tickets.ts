@@ -34,3 +34,16 @@ export async function createTicket(description: string): Promise<Ticket> {
   console.log('New ticket created:', newTicket);
   return newTicket;
 }
+
+export async function getTicketsForCurrentUser(): Promise<Ticket[]> {
+    const session = await getSession();
+    if (!session?.userId) {
+        return [];
+    }
+
+    const db = await readDb();
+    const userTickets = db.tickets.filter(ticket => ticket.userId === session.userId);
+    
+    // Return sorted by most recent
+    return userTickets.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
