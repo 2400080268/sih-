@@ -1,13 +1,13 @@
 
-import { getUserProfile } from "@/services/profile";
+import { getMainUserProfile } from "@/services/users";
 import { ProfileClient } from "./profile-client";
 import { redirect } from "next/navigation";
-import { getMainUserProfile } from "@/services/users";
 
 export default async function ProfilePage() {
     const user = await getMainUserProfile();
 
     if (!user) {
+        // If no user is logged in, redirect them to the home/login page.
         redirect('/');
     }
     

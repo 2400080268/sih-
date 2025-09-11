@@ -6,12 +6,9 @@ import { z } from 'zod';
 
 export type UserProfile = User;
 
-export async function getUserProfile(): Promise<UserProfile> {
+export async function getUserProfile(): Promise<UserProfile | null> {
     const user = await getMainUserProfile();
-    if (!user) {
-        throw new Error("Main user profile not found");
-    }
-    return user as UserProfile;
+    return user || null;
 }
 
 const UserProfileUpdateSchema = z.object({
