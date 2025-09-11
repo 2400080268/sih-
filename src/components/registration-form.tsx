@@ -153,7 +153,7 @@ export function RegistrationForm() {
                 <FormItem>
                   <FormLabel>Date of Birth</FormLabel>
                   <FormControl>
-                    <Input placeholder="YYYY-MM-DD" {...field} />
+                    <Input placeholder="DD/MM/YYYY" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
