@@ -47,14 +47,19 @@ export async function getSession(): Promise<{ userId: number; sessionId: string 
     return { userId: session.userId, sessionId: session.sessionId };
   }
   
+  // If the session is expired or not found, we can't delete the cookie here
+  // because this function is called from Server Components which can't modify cookies.
+  // We'll just return null, and the user will be treated as logged out.
+  // The cookie will be overwritten on the next successful login.
+
   if (session) {
-    console.log(`Session ${sessionId} for user ${session.userId} has expired or is invalid. Removing.`);
-    db.sessions = db.sessions.filter(s => s.sessionId !== sessionId);
-    await writeDb(db);
-    cookies().delete(SESSION_COOKIE_NAME);
+    console.log(`Session ${sessionId} for user ${session.userId} has expired or is invalid.`);
+    // We can optionally clean up the expired session from the DB, but we won't delete the cookie.
+    const updatedDb = await readDb();
+    updatedDb.sessions = updatedDb.sessions.filter(s => s.sessionId !== sessionId);
+    await writeDb(updatedDb);
   } else {
-    console.log(`Session ID ${sessionId} not found in store. Clearing cookie.`);
-    cookies().delete(SESSION_COOKIE_NAME);
+    console.log(`Session ID ${sessionId} not found in store.`);
   }
 
   return null;
