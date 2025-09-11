@@ -32,6 +32,8 @@ import {
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Logo } from '@/components/logo';
+import { useEffect, useState } from 'react';
+import { getMainUserProfile, User as UserType } from '@/services/users';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -46,6 +48,20 @@ const navItems = [
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [user, setUser] = useState<UserType | null>(null);
+
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const userProfile = await getMainUserProfile();
+        setUser(userProfile || null);
+      } catch (error) {
+        console.error("Failed to fetch user profile", error);
+        setUser(null);
+      }
+    }
+    fetchUser();
+  }, [])
 
   return (
     <SidebarProvider>
@@ -79,17 +95,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarSeparator />
         <SidebarFooter>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip={{ children: 'Profile' }} isActive={pathname === '/profile'}>
-                <Link href="/profile">
-                  <Avatar className="h-8 w-8">
-                    <AvatarImage src="https://picsum.photos/100" alt="User" data-ai-hint="profile picture" />
-                    <AvatarFallback>AS</AvatarFallback>
-                  </Avatar>
-                  <span>Ananya Sharma</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {user && (
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip={{ children: 'Profile' }} isActive={pathname === '/profile'}>
+                  <Link href="/profile">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={user.avatarUrl} alt="User" data-ai-hint="profile picture" />
+                      <AvatarFallback>{user.initials}</AvatarFallback>
+                    </Avatar>
+                    <span>{user.name}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )}
              <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip={{ children: 'Settings' }} isActive={pathname === '/settings'}>
                   <Link href="/settings">

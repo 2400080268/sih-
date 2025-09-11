@@ -32,6 +32,9 @@ const formSchema = z.object({
   university: z.string().min(1, { message: 'Please select your university.' }),
   universityId: z.string().min(1, { message: 'University ID is required.' }),
   dob: z.string().min(1, { message: 'Date of birth is required.' }),
+  branch: z.string().min(1, { message: 'Branch is required.' }),
+  year: z.string().min(1, { message: 'Current year is required.' }),
+  enrollmentYear: z.string().min(4, { message: 'Please enter a valid year.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   confirmPassword: z.string()
 }).refine(data => data.password === data.confirmPassword, {
@@ -63,6 +66,9 @@ export function RegistrationForm() {
       university: '',
       universityId: '',
       dob: '',
+      branch: '',
+      year: '',
+      enrollmentYear: '',
       password: '',
       confirmPassword: '',
     },
@@ -76,6 +82,8 @@ export function RegistrationForm() {
       isValid = await trigger(["name", "email"]);
     } else if (step === 2) {
       isValid = await trigger(["university", "universityId", "dob"]);
+    } else if (step === 3) {
+        isValid = await trigger(["branch", "year", "enrollmentYear"]);
     }
     if (isValid) {
       setStep(step + 1);
@@ -103,6 +111,9 @@ export function RegistrationForm() {
         university: values.university,
         universityId: values.universityId,
         dob: formattedDate.toISOString(),
+        branch: values.branch,
+        year: values.year,
+        enrollmentYear: parseInt(values.enrollmentYear, 10),
         password: values.password
       });
       
@@ -121,7 +132,7 @@ export function RegistrationForm() {
     }
   }
 
-  const totalSteps = 3;
+  const totalSteps = 4;
   const progress = (step / totalSteps) * 100;
 
   return (
@@ -233,6 +244,60 @@ export function RegistrationForm() {
             <div className="space-y-4 animate-in fade-in-0 duration-300">
               <FormField
                 control={form.control}
+                name="branch"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Branch</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. Computer Science & Engineering" {...field} disabled={isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="year"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Current Year</FormLabel>
+                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select your current year" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="1st Year">1st Year</SelectItem>
+                        <SelectItem value="2nd Year">2nd Year</SelectItem>
+                        <SelectItem value="3rd Year">3rd Year</SelectItem>
+                        <SelectItem value="4th Year">4th Year</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="enrollmentYear"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Enrollment Year</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. 2021" type="number" {...field} disabled={isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="space-y-4 animate-in fade-in-0 duration-300">
+              <FormField
+                control={form.control}
                 name="password"
                 render={({ field }) => (
                   <FormItem>
@@ -260,7 +325,7 @@ export function RegistrationForm() {
             </div>
           )}
           
-          <div className="flex justify-between gap-4">
+          <div className="flex justify-between gap-4 pt-2">
             {step > 1 && (
               <Button type="button" variant="outline" onClick={handlePrev} className="w-full" disabled={isSubmitting}>
                 <ArrowLeft className="mr-2 h-4 w-4" />

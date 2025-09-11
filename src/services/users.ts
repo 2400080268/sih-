@@ -59,9 +59,14 @@ const users: User[] = [
 // In-memory store for newly created users to persist across requests in a dev environment.
 // This is a workaround for the stateless nature of server actions.
 if (typeof global.globalUsers === 'undefined') {
-  global.globalUsers = users;
+  global.globalUsers = [...users];
 }
 const userStore: User[] = global.globalUsers;
+// This is a global variable to store the currently logged in user.
+// In a real app this would be a secure session or token.
+if (typeof global.loggedInUserId === 'undefined') {
+    global.loggedInUserId = 3; 
+}
 
 
 export async function getAvailableUniversities(): Promise<string[]> {
@@ -70,6 +75,9 @@ export async function getAvailableUniversities(): Promise<string[]> {
 
 export async function validateUserCredentials(email: string, password_provided: string): Promise<User | undefined> {
     const user = userStore.find(u => u.email === email && u.password === password_provided);
+    if (user) {
+        global.loggedInUserId = user.id;
+    }
     return user;
 }
 
@@ -79,9 +87,7 @@ export async function getUserById(id: number): Promise<User | undefined> {
 }
 
 export async function getMainUserProfile(): Promise<User | undefined> {
-    // For this demo, we'll assume the main user is the one with ID 3.
-    // In a real app, this would be the currently logged-in user.
-    return userStore.find(user => user.id === 3);
+    return userStore.find(user => user.id === global.loggedInUserId);
 }
 
 export async function getAllUsers(): Promise<User[]> {
@@ -94,6 +100,9 @@ const CreateUserSchema = z.object({
   university: z.string(),
   universityId: z.string(),
   dob: z.string(),
+  branch: z.string(),
+  year: z.string(),
+  enrollmentYear: z.number(),
   password: z.string(),
 });
 
@@ -113,9 +122,7 @@ export async function createUser(data: CreateUserInput): Promise<User> {
 
   const newId = userStore.length > 0 ? Math.max(...userStore.map(u => u.id)) + 1 : 1;
   const initials = validatedData.name.split(' ').map(n => n[0]).join('').toUpperCase();
-  const enrollmentYear = new Date().getFullYear();
-
-
+  
   const newUser: User = {
     id: newId,
     name: validatedData.name,
@@ -126,9 +133,9 @@ export async function createUser(data: CreateUserInput): Promise<User> {
     password: validatedData.password, // Remember: In a real app, HASH this password!
     initials: initials,
     avatarUrl: `https://picsum.photos/seed/${newId}/100`, // Placeholder avatar
-    branch: 'Not Specified',
-    year: '1st Year',
-    enrollmentYear: enrollmentYear,
+    branch: validatedData.branch,
+    year: validatedData.year,
+    enrollmentYear: validatedData.enrollmentYear,
   };
 
   userStore.push(newUser);
