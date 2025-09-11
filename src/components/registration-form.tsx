@@ -277,7 +277,7 @@ export function RegistrationForm() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your current year" />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="1st Year">1st Year</SelectItem>
