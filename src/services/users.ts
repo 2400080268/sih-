@@ -65,14 +65,15 @@ export async function getAvailableUniversities(): Promise<string[]> {
     return availableUniversities;
 }
 
-export async function validateUserCredentials(credential: string, password_provided: string): Promise<User | undefined> {
+export async function validateUserCredentials(credential: string, password_provided: string): Promise<User | null> {
     const user = userStore.find(u => 
         (u.email === credential || u.userId === credential) && u.password === password_provided
     );
     if (user) {
         await createSession(user.id);
+        return user;
     }
-    return user;
+    return null;
 }
 
 
