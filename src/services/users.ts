@@ -28,7 +28,7 @@ const availableUniversities = [
 ]
 
 // This acts as our "mini database" of users.
-const users: User[] = [
+const initialUsers: User[] = [
     {
         id: 1,
         name: 'Admin Office',
@@ -45,7 +45,7 @@ const users: User[] = [
         id: 3,
         name: 'Ananya Sharma',
         initials: 'AS',
-        avatarUrl: 'https://picsum.photos/100',
+        avatarUrl: 'https://picsum.photos/seed/ananya/100',
         universityId: 'KLU2100031234',
         email: 'ananya.sharma@klu.ac.in',
         branch: 'Computer Science & Engineering',
@@ -57,12 +57,12 @@ const users: User[] = [
     }
 ];
 
-// In-memory store for newly created users to persist across requests in a dev environment.
+// In-memory store for users to persist across requests in a dev environment.
 // This is a workaround for the stateless nature of server actions.
-if (typeof (global as any).globalUsers === 'undefined') {
-  (global as any).globalUsers = [...users];
+if (typeof (global as any).userStore === 'undefined') {
+  (global as any).userStore = [...initialUsers];
 }
-const userStore: User[] = (global as any).globalUsers;
+const userStore: User[] = (global as any).userStore;
 
 export async function getAvailableUniversities(): Promise<string[]> {
     return availableUniversities;
@@ -86,6 +86,7 @@ export async function getUserById(id: number): Promise<User | undefined> {
 export async function getMainUserProfile(): Promise<User | undefined> {
     const session = await getSession();
     if (!session?.userId) {
+        console.log("No session found, user is not logged in.");
         return undefined;
     }
     return userStore.find(user => user.id === session.userId);
@@ -101,14 +102,11 @@ export async function updateUser(id: number, data: Partial<User>): Promise<User>
         throw new Error('User not found');
     }
     
+    // Create a new object for the updated user to avoid direct mutation
     const updatedUser = { ...userStore[userIndex], ...data };
-    userStore[userIndex] = updatedUser;
     
-    // Find the original global user array and update it
-    const globalUserIndex = ((global as any).globalUsers as User[]).findIndex(u => u.id === id);
-    if (globalUserIndex !== -1) {
-        ((global as any).globalUsers as User[])[globalUserIndex] = updatedUser;
-    }
+    // Replace the old user object with the new one
+    userStore[userIndex] = updatedUser;
     
     console.log("Updated user:", updatedUser);
     
@@ -165,9 +163,8 @@ export async function createUser(data: CreateUserInput): Promise<User> {
   };
 
   userStore.push(newUser);
-  // Also push to the global store to ensure it persists across requests in dev
-  ((global as any).globalUsers as User[]).push(newUser);
-  console.log("New user created:", newUser);
+  console.log("New user created and stored:", newUser);
+  console.log("Current user store size:", userStore.length);
 
   return newUser;
 }
