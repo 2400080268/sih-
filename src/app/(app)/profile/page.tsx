@@ -1,8 +1,10 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getUserProfile } from "@/services/profile";
 import { format } from "date-fns";
+import { ExternalLink } from "lucide-react";
 
 export default async function ProfilePage() {
     const user = await getUserProfile();
@@ -52,6 +54,20 @@ export default async function ProfilePage() {
                         <p className="text-sm font-medium text-muted-foreground">Enrollment Year</p>
                         <p className="font-semibold">{user.enrollmentYear}</p>
                    </div>
+                </CardContent>
+            </Card>
+
+            <Card className="bg-secondary">
+                <CardHeader>
+                    <CardTitle>You Deserve Perks!</CardTitle>
+                    <CardDescription>As a student, you have access to exclusive discounts. Discover offers on everything from tech to fashion.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button asChild>
+                        <a href="https://www.myunidays.com/IN/en-IN" target="_blank" rel="noopener noreferrer">
+                            Explore on UNiDAYS <ExternalLink className="ml-2 h-4 w-4" />
+                        </a>
+                    </Button>
                 </CardContent>
             </Card>
         </div>
