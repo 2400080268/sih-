@@ -13,6 +13,9 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 
 
 export function SettingsClient() {
@@ -43,6 +46,22 @@ export function SettingsClient() {
 
     return (
         <>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Profile</CardTitle>
+                    <CardDescription>
+                        View and manage your personal information.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button asChild>
+                        <Link href="/profile">
+                            Go to Profile <ChevronRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                </CardContent>
+            </Card>
+
             <Card>
                 <CardHeader>
                 <CardTitle>Appearance</CardTitle>
