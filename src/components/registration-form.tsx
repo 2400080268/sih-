@@ -65,11 +65,17 @@ export function RegistrationForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
+      const [day, month, year] = values.dob.split('/');
+      const formattedDate = new Date(`${year}-${month}-${day}`);
+      if (isNaN(formattedDate.getTime())) {
+          throw new Error("Invalid date format. Please use DD/MM/YYYY.");
+      }
+      
       await createUser({
         name: values.name,
         email: values.email,
         university: values.university,
-        dob: new Date(values.dob).toISOString(),
+        dob: formattedDate.toISOString(),
         password: values.password
       });
       
