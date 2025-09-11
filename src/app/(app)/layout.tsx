@@ -35,7 +35,6 @@ import { Logo } from '@/components/logo';
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/community', icon: Megaphone, label: 'Community' },
-  { href: '/resources', icon: BookCopy, label: 'Resources' },
   { href: '/tutor', icon: Bot, label: 'AI Tutor' },
   { href: '/scholarships', icon: GraduationCap, label: 'Scholarships' },
   { href: '/internships', icon: Briefcase, label: 'Internships' },

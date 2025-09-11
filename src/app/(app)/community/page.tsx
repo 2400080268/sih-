@@ -23,7 +23,7 @@ export default async function CommunityPage() {
             <CardHeader>
                 <CardTitle>Join the Student WhatsApp Group</CardTitle>
                 <CardDescription>
-                    Click the button below to connect with your peers, ask questions, and stay updated with the latest happenings on campus.
+                    All resources and updates are now shared in the official student WhatsApp group, supervised by seniors. Click below to join and stay informed.
                 </CardDescription>
             </CardHeader>
             <CardContent>
