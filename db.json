@@ -1,3 +1,4 @@
+
 {
   "users": [
     {
@@ -41,5 +42,6 @@
       "enrollmentYear": 2024
     }
   ],
-  "sessions": []
+  "sessions": [],
+  "tickets": []
 }

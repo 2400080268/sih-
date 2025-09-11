@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -8,8 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import type { Guide } from '@/services/guides';
-import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { createTicket } from '@/services/tickets';
 
 export function HelpAndSupportClient({ guides }: { guides: Guide[] }) {
   const { toast } = useToast();
@@ -17,7 +18,7 @@ export function HelpAndSupportClient({ guides }: { guides: Guide[] }) {
   const [issueDescription, setIssueDescription] = useState('');
   const [isSubmitting, setSubmitting] = useState(false);
 
-  const handleTicketSubmit = () => {
+  const handleTicketSubmit = async () => {
     if (!issueDescription.trim()) {
       toast({
         variant: 'destructive',
@@ -28,17 +29,24 @@ export function HelpAndSupportClient({ guides }: { guides: Guide[] }) {
     }
     
     setSubmitting(true);
-    // Simulate API call
-    setTimeout(() => {
-      console.log('Ticket Submitted:', { issueDescription });
+    try {
+      await createTicket(issueDescription);
       toast({
         title: 'Ticket Raised Successfully!',
         description: 'A senior will get in touch with you shortly to schedule a meeting.',
       });
       setIssueDescription('');
       setDialogOpen(false);
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to raise ticket',
+        description: 'Something went wrong. Please try again.',
+      });
+      console.error(error);
+    } finally {
       setSubmitting(false);
-    }, 1000);
+    }
   };
 
   return (
