@@ -27,8 +27,10 @@ const availableUniversities = [
     'Koneru Lakshmaiah Education Foundation (KLU)',
 ]
 
-// This acts as our "mini database" of users.
-const initialUsers: User[] = [
+// In-memory store for users to persist across requests in a dev environment.
+// This is a workaround for the stateless nature of server actions.
+if (typeof (global as any).userStore === 'undefined') {
+  (global as any).userStore = [
     {
         id: 1,
         name: 'Admin Office',
@@ -55,12 +57,7 @@ const initialUsers: User[] = [
         university: 'Koneru Lakshmaiah Education Foundation (KLU)',
         password: 'password123',
     }
-];
-
-// In-memory store for users to persist across requests in a dev environment.
-// This is a workaround for the stateless nature of server actions.
-if (typeof (global as any).userStore === 'undefined') {
-  (global as any).userStore = [...initialUsers];
+  ];
 }
 const userStore: User[] = (global as any).userStore;
 
