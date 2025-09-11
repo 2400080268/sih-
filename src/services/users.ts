@@ -11,7 +11,7 @@ export type User = {
     initials: string;
     avatarUrl: string;
     // Profile details
-    universityId?: string;
+    userId?: string;
     email?: string;
     branch?: string;
     year?: string;
@@ -46,7 +46,7 @@ const initialUsers: User[] = [
         name: 'Ananya Sharma',
         initials: 'AS',
         avatarUrl: 'https://picsum.photos/seed/ananya/100',
-        universityId: 'KLU2100031234',
+        userId: 'ananya_sharma',
         email: 'ananya.sharma@klu.ac.in',
         branch: 'Computer Science & Engineering',
         year: '3rd Year',
@@ -70,7 +70,7 @@ export async function getAvailableUniversities(): Promise<string[]> {
 
 export async function validateUserCredentials(credential: string, password_provided: string): Promise<User | undefined> {
     const user = userStore.find(u => 
-        (u.email === credential || u.universityId === credential) && u.password === password_provided
+        (u.email === credential || u.userId === credential) && u.password === password_provided
     );
     if (user) {
         await createSession(user.id);
@@ -89,7 +89,8 @@ export async function getMainUserProfile(): Promise<User | undefined> {
         console.log("No session found, user is not logged in.");
         return undefined;
     }
-    return userStore.find(user => user.id === session.userId);
+    const user = await getUserById(session.userId);
+    return user;
 }
 
 export async function getAllUsers(): Promise<User[]> {
@@ -113,16 +114,11 @@ export async function updateUser(id: number, data: Partial<User>): Promise<User>
     return updatedUser;
 }
 
-const getUniversityShortName = (uni: string) => {
-    const match = uni.match(/\(([^)]+)\)/);
-    return match ? match[1] : '';
-};
-
 const CreateUserSchema = z.object({
   name: z.string(),
   email: z.string().email(),
   university: z.string(),
-  universityId: z.string(),
+  userId: z.string(),
   dob: z.string(),
   branch: z.string(),
   year: z.string(),
@@ -135,13 +131,10 @@ type CreateUserInput = z.infer<typeof CreateUserSchema>;
 export async function createUser(data: CreateUserInput): Promise<User> {
   // Validate input data
   const validatedData = CreateUserSchema.parse(data);
-  
-  const universityShortName = getUniversityShortName(validatedData.university);
-  const fullUniversityId = `${universityShortName}${validatedData.universityId}`;
 
   // Check if user already exists
-  if (userStore.some(user => user.email === validatedData.email || user.universityId === fullUniversityId)) {
-    throw new Error('A user with this email or University ID already exists.');
+  if (userStore.some(user => user.email === validatedData.email || user.userId === validatedData.userId)) {
+    throw new Error('A user with this email or User ID already exists.');
   }
 
   const newId = userStore.length > 0 ? Math.max(...userStore.map(u => u.id)) + 1 : 1;
@@ -152,7 +145,7 @@ export async function createUser(data: CreateUserInput): Promise<User> {
     name: validatedData.name,
     email: validatedData.email,
     university: validatedData.university,
-    universityId: fullUniversityId,
+    userId: validatedData.userId,
     dob: validatedData.dob,
     password: validatedData.password, // Remember: In a real app, HASH this password!
     initials: initials,

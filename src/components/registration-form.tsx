@@ -11,9 +11,9 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { createUser, getAvailableUniversities, User } from '@/services/users';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { Progress } from './ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import {
@@ -30,7 +30,7 @@ const formSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
   email: z.string().email({ message: 'Please enter a valid email address.' }),
   university: z.string().min(1, { message: 'Please select your university.' }),
-  universityId: z.string().min(1, { message: 'University ID is required.' }),
+  userId: z.string().min(3, { message: 'User ID must be at least 3 characters.' }),
   dob: z.string().min(1, { message: 'Date of birth is required.' }),
   branch: z.string().min(1, { message: 'Branch is required.' }),
   year: z.string().min(1, { message: 'Current year is required.' }),
@@ -42,10 +42,6 @@ const formSchema = z.object({
   path: ["confirmPassword"],
 });
 
-const getUniversityShortName = (uni: string) => {
-    const match = uni.match(/\(([^)]+)\)/);
-    return match ? match[1] : '';
-};
 
 export function RegistrationForm() {
   const router = useRouter();
@@ -55,6 +51,9 @@ export function RegistrationForm() {
   const [isSubmitting, setSubmitting] = useState(false);
   const [isSuccess, setSuccess] = useState(false);
   const [createdUser, setCreatedUser] = useState<User | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
 
   useEffect(() => {
     async function fetchUniversities() {
@@ -70,7 +69,7 @@ export function RegistrationForm() {
       name: '',
       email: '',
       university: '',
-      universityId: '',
+      userId: '',
       dob: '',
       branch: '',
       year: '',
@@ -80,17 +79,14 @@ export function RegistrationForm() {
     },
   });
 
-  const { trigger, watch } = form;
-  const selectedUniversity = watch('university');
-  const universityShortName = useMemo(() => getUniversityShortName(selectedUniversity), [selectedUniversity]);
-
+  const { trigger } = form;
 
   const handleNext = async () => {
     let isValid = false;
     if (step === 1) {
       isValid = await trigger(["name", "email"]);
     } else if (step === 2) {
-      isValid = await trigger(["university", "universityId", "dob"]);
+      isValid = await trigger(["university", "userId", "dob"]);
     } else if (step === 3) {
         isValid = await trigger(["branch", "year", "enrollmentYear"]);
     }
@@ -118,7 +114,7 @@ export function RegistrationForm() {
         name: values.name,
         email: values.email,
         university: values.university,
-        universityId: values.universityId,
+        userId: values.userId,
         dob: formattedDate.toISOString(),
         branch: values.branch,
         year: values.year,
@@ -134,7 +130,7 @@ export function RegistrationForm() {
          toast({
             variant: 'destructive',
             title: 'Registration Failed',
-            description: 'A user with this email or University ID already exists.',
+            description: 'A user with this email or User ID already exists.',
         })
       }
     } catch (error) {
@@ -159,7 +155,7 @@ export function RegistrationForm() {
           <AlertDialogHeader>
             <AlertDialogTitle>Registration Successful!</AlertDialogTitle>
             <AlertDialogDescription>
-              {`Congratulations on joining Campus Compass! Your University ID is ${createdUser?.universityId}. You can now sign in with your email or University ID and password.`}
+              {`Congratulations on joining Campus Compass! Your User ID is ${createdUser?.userId}. You can now sign in with your email or User ID and password.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -229,19 +225,12 @@ export function RegistrationForm() {
               />
               <FormField
                 control={form.control}
-                name="universityId"
+                name="userId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>University ID</FormLabel>
+                    <FormLabel>User ID</FormLabel>
                     <FormControl>
-                        <div className="relative">
-                            {universityShortName && (
-                                <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
-                                    {universityShortName}
-                                </span>
-                            )}
-                            <Input placeholder="e.g. 2100031234" {...field} disabled={isSubmitting || !selectedUniversity} className={universityShortName ? 'pl-12' : ''}/>
-                        </div>
+                        <Input placeholder="Choose a unique user ID" {...field} disabled={isSubmitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -326,7 +315,18 @@ export function RegistrationForm() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="••••••••" {...field} disabled={isSubmitting} />
+                      <div className="relative">
+                          <Input type={showPassword ? "text" : "password"} placeholder="••••••••" {...field} disabled={isSubmitting} />
+                           <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute inset-y-0 right-0 h-full w-10 text-muted-foreground"
+                                onClick={() => setShowPassword(!showPassword)}
+                            >
+                                {showPassword ? <EyeOff /> : <Eye />}
+                            </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -339,7 +339,18 @@ export function RegistrationForm() {
                   <FormItem>
                     <FormLabel>Confirm Password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="••••••••" {...field} disabled={isSubmitting} />
+                       <div className="relative">
+                          <Input type={showConfirmPassword ? "text" : "password"} placeholder="••••••••" {...field} disabled={isSubmitting} />
+                           <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute inset-y-0 right-0 h-full w-10 text-muted-foreground"
+                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                            >
+                                {showConfirmPassword ? <EyeOff /> : <Eye />}
+                            </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>

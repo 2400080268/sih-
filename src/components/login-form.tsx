@@ -14,9 +14,10 @@ import { Separator } from './ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { validateUserCredentials } from '@/services/users';
 import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 
 const formSchema = z.object({
-  credential: z.string().min(1, { message: 'Please enter your email or university ID.' }),
+  credential: z.string().min(1, { message: 'Please enter your email or user ID.' }),
   password: z.string().min(1, { message: 'Password is required.' }),
 });
 
@@ -24,6 +25,7 @@ export function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -70,7 +72,7 @@ export function LoginForm() {
           name="credential"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>University ID or Email</FormLabel>
+              <FormLabel>User ID or Email</FormLabel>
               <FormControl>
                 <Input placeholder="Enter your ID or email" {...field} disabled={isSubmitting} />
               </FormControl>
@@ -85,7 +87,23 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="••••••••" {...field} disabled={isSubmitting} />
+                <div className="relative">
+                    <Input 
+                        type={showPassword ? "text" : "password"} 
+                        placeholder="••••••••" 
+                        {...field} 
+                        disabled={isSubmitting} 
+                    />
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute inset-y-0 right-0 h-full w-10 text-muted-foreground"
+                        onClick={() => setShowPassword(!showPassword)}
+                    >
+                        {showPassword ? <EyeOff /> : <Eye />}
+                    </Button>
+                </div>
               </FormControl>
               <FormMessage />
             </FormItem>

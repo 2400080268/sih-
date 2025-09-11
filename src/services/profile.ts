@@ -17,6 +17,7 @@ export async function getUserProfile(): Promise<UserProfile> {
 const UserProfileUpdateSchema = z.object({
     id: z.number(),
     name: z.string().optional(),
+    userId: z.string().optional(),
     email: z.string().email().optional(),
     branch: z.string().optional(),
     year: z.string().optional(),
