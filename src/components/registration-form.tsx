@@ -34,6 +34,7 @@ export function RegistrationForm() {
   const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [universities, setUniversities] = useState<string[]>([]);
+  const [isSubmitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     async function fetchUniversities() {
@@ -74,11 +75,13 @@ export function RegistrationForm() {
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    setSubmitting(true);
     try {
       const [day, month, year] = values.dob.split('/');
       const formattedDate = new Date(`${year}-${month}-${day}`);
       if (isNaN(formattedDate.getTime())) {
           form.setError("dob", { type: "manual", message: "Please use DD/MM/YYYY format." });
+          setSubmitting(false);
           return;
       }
       
@@ -106,6 +109,8 @@ export function RegistrationForm() {
             title: 'Registration Failed',
             description: (error as Error).message || 'An unexpected error occurred.',
         })
+    } finally {
+        setSubmitting(false);
     }
   }
 
@@ -126,7 +131,7 @@ export function RegistrationForm() {
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Ananya Sharma" {...field} />
+                    <Input placeholder="e.g. Ananya Sharma" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -139,7 +144,7 @@ export function RegistrationForm() {
                 <FormItem>
                   <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. ananya.sharma@example.com" {...field} />
+                    <Input placeholder="e.g. ananya.sharma@example.com" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -156,7 +161,7 @@ export function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>University</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select your university" />
@@ -179,7 +184,7 @@ export function RegistrationForm() {
                 <FormItem>
                   <FormLabel>Date of Birth</FormLabel>
                   <FormControl>
-                    <Input placeholder="DD/MM/YYYY" {...field} />
+                    <Input placeholder="DD/MM/YYYY" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -197,7 +202,7 @@ export function RegistrationForm() {
                 <FormItem>
                   <FormLabel>Password</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} />
+                    <Input type="password" placeholder="••••••••" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -210,7 +215,7 @@ export function RegistrationForm() {
                 <FormItem>
                   <FormLabel>Confirm Password</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} />
+                    <Input type="password" placeholder="••••••••" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -221,21 +226,21 @@ export function RegistrationForm() {
         
         <div className="flex justify-between gap-4">
           {step > 1 && (
-            <Button type="button" variant="outline" onClick={handlePrev} className="w-full">
+            <Button type="button" variant="outline" onClick={handlePrev} className="w-full" disabled={isSubmitting}>
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back
             </Button>
           )}
           
           {step < totalSteps && (
-            <Button type="button" onClick={handleNext} className="w-full">
+            <Button type="button" onClick={handleNext} className="w-full" disabled={isSubmitting}>
               Next
             </Button>
           )}
 
           {step === totalSteps && (
-            <Button type="submit" className="w-full">
-              Create Account
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? 'Creating Account...' : 'Create Account'}
             </Button>
           )}
         </div>
