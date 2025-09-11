@@ -53,34 +53,38 @@ const initialData: Db = {
 // A simple lock mechanism to prevent race conditions during writes
 let isWriting = false;
 let writeQueue: (() => void)[] = [];
-let dbInstance: Db | null = null;
 
-async function initializeDb(): Promise<void> {
+// In-memory cache of the database to avoid frequent file reads
+let dbCache: Db | null = null;
+
+async function initializeDb(): Promise<Db> {
   try {
-    await fs.access(dbPath);
+    // Try to read the file. If it doesn't exist, access will throw.
+    const fileContent = await fs.readFile(dbPath, 'utf-8');
+    if (fileContent.trim() === '') {
+        // If file is empty, it's corrupted, so re-initialize.
+        throw new Error("DB file is empty.");
+    }
+    dbCache = JSON.parse(fileContent);
+    return dbCache!;
   } catch (error) {
-    // If the file doesn't exist, create it with initial data
+    // If the file doesn't exist or is corrupt, create it with initial data.
+    console.warn('DB not found or corrupted, initializing with default data.', error);
     await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
+    dbCache = JSON.parse(JSON.stringify(initialData));
+    return dbCache!;
   }
 }
 
 export async function readDb(): Promise<Db> {
-  await initializeDb();
-  try {
-    const fileContent = await fs.readFile(dbPath, 'utf-8');
-    if (!fileContent.trim()) {
-        await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
-        return JSON.parse(JSON.stringify(initialData));
-    }
-    return JSON.parse(fileContent) as Db;
-  } catch (error) {
-    console.error('Error reading or parsing db.json, re-initializing.', error);
-    await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
-    return JSON.parse(JSON.stringify(initialData));
+  if (dbCache) {
+    return dbCache;
   }
+  return await initializeDb();
 }
 
 export async function writeDb(data: Db): Promise<void> {
+  dbCache = data; // Update in-memory cache immediately
   return new Promise((resolve, reject) => {
     const doWrite = async () => {
       isWriting = true;

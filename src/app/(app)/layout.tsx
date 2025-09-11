@@ -8,9 +8,6 @@ import {
   LayoutDashboard,
   Map,
   Bot,
-  LogOut,
-  User,
-  Settings,
   Megaphone,
   Goal,
 } from 'lucide-react';
@@ -21,16 +18,13 @@ import {
   SidebarHeader,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarMenuButton,
   SidebarProvider,
   SidebarInset,
-  SidebarFooter,
-  SidebarSeparator,
+  SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Logo } from '@/components/logo';
-import { User as UserType, getMainUserProfile } from '@/services/users';
-import { LogoutButton, NavItemWrapper } from './layout-client';
+import { getMainUserProfile } from '@/services/users';
+import { NavItemWrapper, ProfileButton } from './layout-client';
 
 
 const navItems = [
@@ -70,46 +64,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               ))}
           </SidebarMenu>
         </SidebarContent>
-        <SidebarSeparator />
-        <SidebarFooter>
-          <SidebarMenu>
-            {user && (
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={{ children: user.name }}>
-                  <div className="flex items-center gap-2">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage src={user.avatarUrl} alt="User" data-ai-hint="profile picture" />
-                      <AvatarFallback>{user.initials}</AvatarFallback>
-                    </Avatar>
-                    <span>{user.name}</span>
-                  </div>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            )}
-            <SidebarMenuItem>
-                <NavItemWrapper href="/profile">
-                    <Link href="/profile" className="flex w-full items-center gap-2" title="Profile">
-                        <User/>
-                        <span>Profile</span>
-                    </Link>
-                 </NavItemWrapper>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-                <NavItemWrapper href="/settings">
-                    <Link href="/settings" className="flex w-full items-center gap-2" title="Settings">
-                        <Settings/>
-                        <span>Settings</span>
-                    </Link>
-                 </NavItemWrapper>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-                <LogoutButton />
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <div className="min-h-screen bg-background p-4 md:p-8">{children}</div>
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+            <SidebarTrigger className="md:hidden"/>
+            <div className="relative flex-1 md:grow-0">
+                {/* Future breadcrumbs can go here */}
+            </div>
+            {user && <ProfileButton user={user} />}
+        </header>
+        <main className="p-4 pt-0 md:p-8 md:pt-4">
+            {children}
+        </main>
       </SidebarInset>
     </SidebarProvider>
   );
