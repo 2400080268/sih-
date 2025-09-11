@@ -106,7 +106,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {user && (
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={{ children: 'Profile' }} isActive={pathname === '/profile'}>
+                <SidebarMenuButton asChild tooltip={{ children: user.name }} isActive={pathname === '/profile'}>
                   <Link href="/profile">
                     <Avatar className="h-8 w-8">
                       <AvatarImage src={user.avatarUrl} alt="User" data-ai-hint="profile picture" />
@@ -117,6 +117,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </SidebarMenuButton>
               </SidebarMenuItem>
             )}
+             <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip={{ children: 'Profile' }} isActive={pathname === '/profile'}>
+                  <Link href="/profile">
+                    <User/>
+                    <span>Profile</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
              <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip={{ children: 'Settings' }} isActive={pathname === '/settings'}>
                   <Link href="/settings">
