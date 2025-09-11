@@ -71,7 +71,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Email or University ID</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. ananya.sharma@example.com or 2100031234" {...field} disabled={isSubmitting} />
+                <Input placeholder="e.g. ananya.sharma@klu.ac.in or KLU2100031234" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
