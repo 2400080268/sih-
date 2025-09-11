@@ -1,12 +1,12 @@
 import { LoginForm } from '@/components/login-form';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Logo } from '@/components/logo';
+import { SplineLogo } from '@/components/spline-logo';
 
 export default function LoginPage() {
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
       <div className="mb-8 flex flex-col items-center text-center">
-        <Logo className="mb-4 h-16 w-16 text-primary" />
+        <SplineLogo />
         <h1 className="font-headline text-3xl font-bold tracking-tight md:text-4xl">
           Campus Compass
         </h1>

@@ -53,6 +53,7 @@ const initialData: Db = {
 // A simple lock mechanism to prevent race conditions during writes
 let isWriting = false;
 let writeQueue: (() => void)[] = [];
+let dbInstance: Db | null = null;
 
 async function initializeDb(): Promise<void> {
   try {
@@ -67,16 +68,14 @@ export async function readDb(): Promise<Db> {
   await initializeDb();
   try {
     const fileContent = await fs.readFile(dbPath, 'utf-8');
-    // If file is empty, it might be during a write or a crash.
-    // Re-initialize to be safe, but this time we know the file exists.
     if (!fileContent.trim()) {
-      await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
-      return initialData;
+        await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
+        return JSON.parse(JSON.stringify(initialData));
     }
     return JSON.parse(fileContent) as Db;
   } catch (error) {
-    console.error('Error reading or parsing db.json, returning initial data.', error);
-    // In case of a read/parse error, return a fresh copy of initial data.
+    console.error('Error reading or parsing db.json, re-initializing.', error);
+    await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
     return JSON.parse(JSON.stringify(initialData));
   }
 }
