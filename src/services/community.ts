@@ -12,7 +12,7 @@ export type Announcement = {
   timestamp: string;
 };
 
-const announcements: Omit<Announcement, 'author'>[] = [
+const announcements: (Omit<Announcement, 'author'> & { authorId: number })[] = [
   {
     id: 1,
     title: 'Mid-Term Exam Schedule Update',

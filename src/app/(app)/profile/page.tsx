@@ -40,7 +40,7 @@ export default async function ProfilePage() {
                    </div>
                    <div className="rounded-md border p-4">
                         <p className="text-sm font-medium text-muted-foreground">Date of Birth</p>
-                        <p className="font-semibold">{format(new Date(user.dob), "MMMM dd, yyyy")}</p>
+                        <p className="font-semibold">{user.dob ? format(new Date(user.dob), "MMMM dd, yyyy") : 'N/A'}</p>
                    </div>
                    <div className="rounded-md border p-4">
                         <p className="text-sm font-medium text-muted-foreground">Branch</p>

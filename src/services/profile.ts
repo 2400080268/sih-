@@ -1,30 +1,21 @@
 
 'use server';
 
-export type UserProfile = {
-    name: string;
-    initials: string;
-    avatarUrl: string;
-    universityId: string;
-    email: string;
-    branch: string;
-    year: string;
-    enrollmentYear: number;
-    dob: string;
-    university: string;
+import { getMainUserProfile, type User } from "./users";
+
+export type UserProfile = User & {
+    // We can add more profile specific fields here later
 };
 
 export async function getUserProfile(): Promise<UserProfile> {
-    return {
-        name: 'Ananya Sharma',
-        initials: 'AS',
-        avatarUrl: 'https://picsum.photos/100',
-        universityId: '2021UCS1234',
-        email: 'ananya.sharma@university.edu',
-        branch: 'Computer Science & Engineering',
-        year: '3rd Year',
-        enrollmentYear: 2021,
-        dob: '2003-05-15',
-        university: 'Indian Institute of Technology, Delhi'
-    };
+    const user = await getMainUserProfile();
+    if (!user) {
+        throw new Error("Main user profile not found");
+    }
+    // Ensure all required fields for UserProfile are present
+    if (!user.universityId || !user.email || !user.branch || !user.year || !user.enrollmentYear || !user.dob || !user.university) {
+        throw new Error("User data is incomplete for a full profile");
+    }
+    return user as UserProfile;
 }
+
