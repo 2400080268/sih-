@@ -1,0 +1,51 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Admin Office",
+      "initials": "AO",
+      "avatarUrl": "https://picsum.photos/seed/admin/100"
+    },
+    {
+      "id": 2,
+      "name": "Cultural Committee",
+      "initials": "CC",
+      "avatarUrl": "https://picsum.photos/seed/culture/100"
+    },
+    {
+      "id": 3,
+      "name": "Ananya Sharma",
+      "initials": "AS",
+      "avatarUrl": "https://picsum.photos/seed/ananya/100",
+      "userId": "ananya_sharma",
+      "email": "ananya.sharma@klu.ac.in",
+      "branch": "Computer Science & Engineering",
+      "year": "3rd Year",
+      "enrollmentYear": 2021,
+      "dob": "2003-05-15T00:00:00.000Z",
+      "university": "Koneru Lakshmaiah Education Foundation (KLU)",
+      "password": "password123"
+    },
+    {
+      "id": 4,
+      "name": "shaik mohammad feroz ali",
+      "email": "2400080268@kluniversity.in",
+      "university": "Koneru Lakshmaiah Education Foundation (KLU)",
+      "userId": "2400080268",
+      "dob": "2006-06-28T00:00:00.000Z",
+      "password": "9515268187",
+      "initials": "SMFA",
+      "avatarUrl": "https://picsum.photos/seed/4/100",
+      "branch": "AI&DS",
+      "year": "2nd Year",
+      "enrollmentYear": 2024
+    }
+  ],
+  "sessions": [
+    {
+      "sessionId": "55bd3d23-f0fb-4fef-88d1-5d53887a3153",
+      "userId": 4,
+      "expires": "2025-09-18T16:35:38.884Z"
+    }
+  ]
+}

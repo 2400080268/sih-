@@ -5,13 +5,12 @@ import fs from 'fs/promises';
 import path from 'path';
 import type { User } from './users';
 
-// Define the path to the db.json file
 const dbPath = path.join(process.cwd(), 'db.json');
 
 export type Session = {
   sessionId: string;
   userId: number;
-  expires: Date;
+  expires: string; // Store expires as ISO string
 };
 
 type Db = {
@@ -19,7 +18,6 @@ type Db = {
   sessions: Session[];
 };
 
-// Initial data structure
 const initialData: Db = {
   users: [
     {
@@ -52,17 +50,14 @@ const initialData: Db = {
   sessions: []
 };
 
-// Ensures the db.json file exists and is initialized if empty
 async function initializeDb(): Promise<void> {
   try {
     await fs.access(dbPath);
   } catch (error) {
-    // If the file doesn't exist, create it with initial data
     await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
   }
 }
 
-// Reads the entire database from db.json
 export async function readDb(): Promise<Db> {
   await initializeDb();
   try {
@@ -78,7 +73,6 @@ export async function readDb(): Promise<Db> {
   }
 }
 
-// Writes the entire database to db.json
 export async function writeDb(data: Db): Promise<void> {
   await initializeDb();
   try {
