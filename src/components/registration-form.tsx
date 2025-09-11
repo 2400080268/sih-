@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft } from 'lucide-react';
 import { createUser, getAvailableUniversities, User } from '@/services/users';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Progress } from './ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import {
@@ -41,6 +41,11 @@ const formSchema = z.object({
   message: "Passwords don't match",
   path: ["confirmPassword"],
 });
+
+const getUniversityShortName = (uni: string) => {
+    const match = uni.match(/\(([^)]+)\)/);
+    return match ? match[1] : '';
+};
 
 export function RegistrationForm() {
   const router = useRouter();
@@ -75,14 +80,17 @@ export function RegistrationForm() {
     },
   });
 
-  const { trigger } = form;
+  const { trigger, watch } = form;
+  const selectedUniversity = watch('university');
+  const universityShortName = useMemo(() => getUniversityShortName(selectedUniversity), [selectedUniversity]);
+
 
   const handleNext = async () => {
     let isValid = false;
     if (step === 1) {
-      isValid = await trigger(["name", "email", "universityId"]);
+      isValid = await trigger(["name", "email"]);
     } else if (step === 2) {
-      isValid = await trigger(["university", "dob"]);
+      isValid = await trigger(["university", "universityId", "dob"]);
     } else if (step === 3) {
         isValid = await trigger(["branch", "year", "enrollmentYear"]);
     }
@@ -151,7 +159,7 @@ export function RegistrationForm() {
           <AlertDialogHeader>
             <AlertDialogTitle>Registration Successful!</AlertDialogTitle>
             <AlertDialogDescription>
-              Congratulations on joining Campus Compass! You can now sign in with your email and password.
+              {`Congratulations on joining Campus Compass! Your University ID is ${createdUser?.universityId}. You can now sign in with your email or University ID and password.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -192,19 +200,6 @@ export function RegistrationForm() {
                   </FormItem>
                 )}
               />
-               <FormField
-                control={form.control}
-                name="universityId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>University ID</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g. 2100031234" {...field} disabled={isSubmitting} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
             </div>
           )}
 
@@ -232,7 +227,26 @@ export function RegistrationForm() {
                   </FormItem>
                 )}
               />
-             
+              <FormField
+                control={form.control}
+                name="universityId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>University ID</FormLabel>
+                    <FormControl>
+                        <div className="relative">
+                            {universityShortName && (
+                                <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+                                    {universityShortName}
+                                </span>
+                            )}
+                            <Input placeholder="e.g. 2100031234" {...field} disabled={isSubmitting || !selectedUniversity} className={universityShortName ? 'pl-12' : ''}/>
+                        </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="dob"

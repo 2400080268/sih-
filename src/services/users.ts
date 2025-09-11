@@ -45,7 +45,7 @@ const users: User[] = [
         name: 'Ananya Sharma',
         initials: 'AS',
         avatarUrl: 'https://picsum.photos/100',
-        universityId: '2100031234',
+        universityId: 'KLU2100031234',
         email: 'ananya.sharma@klu.ac.in',
         branch: 'Computer Science & Engineering',
         year: '3rd Year',
@@ -105,11 +105,22 @@ export async function updateUser(id: number, data: Partial<User>): Promise<User>
     const updatedUser = { ...userStore[userIndex], ...data };
     userStore[userIndex] = updatedUser;
     
+    // Find the original global user array and update it
+    const globalUserIndex = (global.globalUsers as User[]).findIndex(u => u.id === id);
+    if (globalUserIndex !== -1) {
+        (global.globalUsers as User[])[globalUserIndex] = updatedUser;
+    }
+    
     console.log("Updated user:", updatedUser);
     console.log("Current user database:", userStore);
     
     return updatedUser;
 }
+
+const getUniversityShortName = (uni: string) => {
+    const match = uni.match(/\(([^)]+)\)/);
+    return match ? match[1] : '';
+};
 
 const CreateUserSchema = z.object({
   name: z.string(),
@@ -128,13 +139,13 @@ type CreateUserInput = z.infer<typeof CreateUserSchema>;
 export async function createUser(data: CreateUserInput): Promise<User> {
   // Validate input data
   const validatedData = CreateUserSchema.parse(data);
+  
+  const universityShortName = getUniversityShortName(validatedData.university);
+  const fullUniversityId = `${universityShortName}${validatedData.universityId}`;
 
   // Check if user already exists
-  if (userStore.some(user => user.email === validatedData.email || user.universityId === validatedData.universityId)) {
-    // Instead of throwing an error, we can just return the existing user
-    // or handle it as a silent failure, but for now we prevent app crash
-    console.warn('A user with this email or university ID already exists.');
-    return userStore.find(user => user.email === validatedData.email || user.universityId === validatedData.universityId)!;
+  if (userStore.some(user => user.email === validatedData.email || user.universityId === fullUniversityId)) {
+    throw new Error('A user with this email or University ID already exists.');
   }
 
   const newId = userStore.length > 0 ? Math.max(...userStore.map(u => u.id)) + 1 : 1;
@@ -145,7 +156,7 @@ export async function createUser(data: CreateUserInput): Promise<User> {
     name: validatedData.name,
     email: validatedData.email,
     university: validatedData.university,
-    universityId: validatedData.universityId,
+    universityId: fullUniversityId,
     dob: validatedData.dob,
     password: validatedData.password, // Remember: In a real app, HASH this password!
     initials: initials,
@@ -156,6 +167,8 @@ export async function createUser(data: CreateUserInput): Promise<User> {
   };
 
   userStore.push(newUser);
+  // Also push to the global store to ensure it persists across requests in dev
+  (global.globalUsers as User[]).push(newUser);
   console.log("New user created:", newUser);
   console.log("Current user database:", userStore);
 
