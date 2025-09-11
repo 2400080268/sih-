@@ -103,7 +103,7 @@ export function RegistrationForm() {
     setSubmitting(true);
     try {
       const [day, month, year] = values.dob.split('/');
-      const formattedDate = new Date(`${'\'\''}${year}-${month}-${day}${'\'\''}`);
+      const formattedDate = new Date(`${year}-${month}-${day}`);
       if (isNaN(formattedDate.getTime())) {
           form.setError("dob", { type: "manual", message: "Please use DD/MM/YYYY format." });
           setSubmitting(false);

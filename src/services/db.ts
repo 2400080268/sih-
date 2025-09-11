@@ -50,7 +50,7 @@ const initialData: Db = {
   sessions: []
 };
 
-// A simple lock mechanism to prevent race conditions
+// A simple lock mechanism to prevent race conditions during writes
 let isWriting = false;
 let writeQueue: (() => void)[] = [];
 
@@ -58,6 +58,7 @@ async function initializeDb(): Promise<void> {
   try {
     await fs.access(dbPath);
   } catch (error) {
+    // If the file doesn't exist, create it with initial data
     await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
   }
 }
@@ -66,29 +67,32 @@ export async function readDb(): Promise<Db> {
   await initializeDb();
   try {
     const fileContent = await fs.readFile(dbPath, 'utf-8');
+    // If file is empty, it might be during a write or a crash.
+    // Re-initialize to be safe, but this time we know the file exists.
     if (!fileContent.trim()) {
-      // If the file is empty, it's safer to return initialData and not overwrite.
-      return JSON.parse(JSON.stringify(initialData));
+      await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
+      return initialData;
     }
     return JSON.parse(fileContent) as Db;
   } catch (error) {
     console.error('Error reading or parsing db.json, returning initial data.', error);
-    // In case of a read/parse error, return a copy of initial data to avoid mutation.
+    // In case of a read/parse error, return a fresh copy of initial data.
     return JSON.parse(JSON.stringify(initialData));
   }
 }
 
 export async function writeDb(data: Db): Promise<void> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const doWrite = async () => {
       isWriting = true;
       try {
         await fs.writeFile(dbPath, JSON.stringify(data, null, 2), 'utf-8');
+        resolve();
       } catch (error) {
         console.error('Error writing to db.json', error);
+        reject(error);
       } finally {
         isWriting = false;
-        resolve();
         if (writeQueue.length > 0) {
           const nextWrite = writeQueue.shift();
           if (nextWrite) nextWrite();
@@ -97,9 +101,9 @@ export async function writeDb(data: Db): Promise<void> {
     };
 
     if (isWriting) {
-      writeQueue.push(doWrite);
+      writeQueue.push(() => doWrite().catch(reject));
     } else {
-      doWrite();
+      doWrite().catch(reject);
     }
   });
 }
