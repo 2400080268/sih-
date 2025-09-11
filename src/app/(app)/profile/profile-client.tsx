@@ -81,11 +81,7 @@ export function ProfileClient({ user: initialUser }: { user: UserProfile }) {
                             <AvatarFallback>{user.initials}</AvatarFallback>
                         </Avatar>
                         <div>
-                            {isEditing ? (
-                                <Input id="name" name="name" value={user.name} onChange={handleInputChange} className="text-2xl font-bold" />
-                            ) : (
-                                <CardTitle className="text-2xl">{user.name}</CardTitle>
-                            )}
+                            <CardTitle className="text-2xl">{user.name}</CardTitle>
                             <p className="text-muted-foreground">{user.universityId}</p>
                         </div>
                     </div>
