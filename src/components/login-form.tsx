@@ -42,6 +42,7 @@ export function LoginForm() {
           description: `Welcome back, ${user.name}!`,
         });
         router.push('/dashboard');
+        router.refresh(); // This is important to re-fetch server data with the new session
       } else {
         toast({
           variant: 'destructive',

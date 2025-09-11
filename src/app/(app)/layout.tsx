@@ -17,7 +17,7 @@ import {
   Goal,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Sidebar,
   SidebarContent,
@@ -34,6 +34,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Logo } from '@/components/logo';
 import { useEffect, useState } from 'react';
 import { getMainUserProfile, User as UserType } from '@/services/users';
+import { clearSession } from '@/services/session';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -48,6 +49,7 @@ const navItems = [
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [user, setUser] = useState<UserType | null>(null);
 
   useEffect(() => {
@@ -62,6 +64,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     }
     fetchUser();
   }, [])
+
+  const handleLogout = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    await clearSession();
+    router.push('/');
+  }
 
   return (
     <SidebarProvider>
@@ -118,7 +126,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip={{ children: 'Logout' }}>
-                <Link href="/">
+                <Link href="/" onClick={handleLogout}>
                   <LogOut />
                   <span>Logout</span>
                 </Link>

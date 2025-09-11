@@ -3,6 +3,7 @@
 'use server';
 
 import { z } from 'zod';
+import { createSession, getSession } from './session';
 
 export type User = {
     id: number;
@@ -62,12 +63,6 @@ if (typeof global.globalUsers === 'undefined') {
   global.globalUsers = [...users];
 }
 const userStore: User[] = global.globalUsers;
-// This is a global variable to store the currently logged in user.
-// In a real app this would be a secure session or token.
-if (typeof global.loggedInUserId === 'undefined') {
-    global.loggedInUserId = 3; 
-}
-
 
 export async function getAvailableUniversities(): Promise<string[]> {
     return availableUniversities;
@@ -78,7 +73,7 @@ export async function validateUserCredentials(credential: string, password_provi
         (u.email === credential || u.universityId === credential) && u.password === password_provided
     );
     if (user) {
-        global.loggedInUserId = user.id;
+        await createSession(user.id);
     }
     return user;
 }
@@ -89,7 +84,11 @@ export async function getUserById(id: number): Promise<User | undefined> {
 }
 
 export async function getMainUserProfile(): Promise<User | undefined> {
-    return userStore.find(user => user.id === global.loggedInUserId);
+    const session = await getSession();
+    if (!session) {
+        return undefined;
+    }
+    return userStore.find(user => user.id === session.userId);
 }
 
 export async function getAllUsers(): Promise<User[]> {
