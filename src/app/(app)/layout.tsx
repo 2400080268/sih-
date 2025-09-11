@@ -13,6 +13,7 @@ import {
   User,
   Settings,
   Megaphone,
+  Goal,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -38,7 +39,8 @@ const navItems = [
   { href: '/tutor', icon: Bot, label: 'AI Tutor' },
   { href: '/scholarships', icon: GraduationCap, label: 'Scholarships' },
   { href: '/internships', icon: Briefcase, label: 'Internships' },
-  { href: '/career', icon: Map, label: 'Career Roadmap' },
+  { href: '/career', icon: Goal, label: 'Career Roadmap' },
+  { href: '/map', icon: Map, label: 'College Map' },
   { href: '/how-to', icon: HelpCircle, label: 'Help & Support' },
 ];
 
