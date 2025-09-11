@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import {
@@ -90,8 +91,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={{ children: 'Settings' }}>
-                  <Link href="#">
+                <SidebarMenuButton asChild tooltip={{ children: 'Settings' }} isActive={pathname === '/settings'}>
+                  <Link href="/settings">
                     <Settings/>
                     <span>Settings</span>
                   </Link>
