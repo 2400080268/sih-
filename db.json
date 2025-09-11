@@ -27,12 +27,6 @@
       "password": "password123"
     }
   ],
-  "sessions": [
-    {
-      "sessionId": "f5790236-7849-4433-b287-d4fded04504f",
-      "userId": 3,
-      "expires": "2025-09-18T19:07:29.045Z"
-    }
-  ],
+  "sessions": [],
   "tickets": []
 }
