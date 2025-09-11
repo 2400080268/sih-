@@ -42,7 +42,7 @@ const navItems = [
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // This layout is protected. A session must exist.
   // The login flow in `validateUserCredentials` is responsible for creating the session.
-  await getSession();
+  const session = await getSession();
   
   const user = await getMainUserProfile();
 
@@ -94,4 +94,3 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     </SidebarProvider>
   );
 }
-

@@ -3,7 +3,8 @@
 
 import {
   LogOut,
-  User
+  User,
+  Settings
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -69,6 +70,12 @@ export function ProfileButton({ user }: { user: UserType }) {
            <Link href="/profile">
             <User className="mr-2 h-4 w-4" />
             <span>View Profile</span>
+          </Link>
+        </DropdownMenuItem>
+         <DropdownMenuItem asChild className="cursor-pointer">
+           <Link href="/settings">
+            <Settings className="mr-2 h-4 w-4" />
+            <span>Settings</span>
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
