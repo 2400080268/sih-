@@ -1,8 +1,9 @@
-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAnnouncements } from "@/services/community";
 import { formatDistanceToNow } from "date-fns";
+import { ExternalLink } from "lucide-react";
 
 export default async function CommunityPage() {
   const announcements = await getAnnouncements();
@@ -10,13 +11,32 @@ export default async function CommunityPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-headline text-3xl font-bold tracking-tight">Community Feed</h1>
+        <h1 className="font-headline text-3xl font-bold tracking-tight">Community Hub</h1>
         <p className="text-muted-foreground">
-          Important announcements and messages from the college administration.
+          Connect with peers and stay updated with official announcements.
         </p>
       </div>
 
       <div className="space-y-6 max-w-4xl mx-auto w-full">
+
+        <Card className="bg-secondary">
+            <CardHeader>
+                <CardTitle>Join the Student WhatsApp Group</CardTitle>
+                <CardDescription>
+                    Click the button below to connect with your peers, ask questions, and stay updated with the latest happenings on campus.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button asChild>
+                    <a href="https://chat.whatsapp.com/KXTp7YK6d8MLC9LTlOxC1h" target="_blank" rel="noopener noreferrer">
+                        Join Now <ExternalLink className="ml-2 h-4 w-4" />
+                    </a>
+                </Button>
+            </CardContent>
+        </Card>
+
+        <h2 className="text-xl font-semibold tracking-tight border-b pb-2">Announcements</h2>
+
         {announcements.map((announcement) => (
           <Card key={announcement.id}>
             <CardHeader>
