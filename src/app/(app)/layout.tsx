@@ -26,6 +26,7 @@ import {
 import { Logo } from '@/components/logo';
 import { getMainUserProfile } from '@/services/users';
 import { NavItemWrapper, ProfileButton } from './layout-client';
+import { createSession, getSession } from '@/services/session';
 
 
 const navItems = [
@@ -39,14 +40,23 @@ const navItems = [
 ];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const user = await getMainUserProfile();
+  let user = await getMainUserProfile();
+
+  if (!user) {
+    console.log("No user session found, creating one for default user.");
+    // This is a fallback for development to ensure a user is always logged in.
+    // In a real app, you'd redirect to a login page.
+    await createSession(3); 
+    user = await getMainUserProfile();
+  }
+
 
   return (
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <Logo className="h-8 w-8 text-foreground" />
+            <Logo className="h-8 w-8 text-white" />
             <span className="text-xl font-semibold text-sidebar-foreground">Campus Compass</span>
           </div>
         </SidebarHeader>
