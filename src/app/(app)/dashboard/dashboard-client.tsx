@@ -45,13 +45,15 @@ export function DashboardClient({ deadlines, subjects }: DashboardClientProps) {
       )
     );
   };
+  
+  const cardStyle = "border-border/80 shadow-lg shadow-black/20 hover:border-primary/50 transition-all duration-300";
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      <Card>
+      <Card className={cardStyle}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Upcoming Deadlines</CardTitle>
-          <CalendarClock className="h-4 w-4 text-muted-foreground" />
+          <CalendarClock className="h-4 w-4 text-primary" />
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -67,17 +69,17 @@ export function DashboardClient({ deadlines, subjects }: DashboardClientProps) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className={cardStyle}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Your Subjects</CardTitle>
-          <BookOpenCheck className="h-4 w-4 text-muted-foreground" />
+          <BookOpenCheck className="h-4 w-4 text-primary" />
         </CardHeader>
         <CardContent>
           <div className="space-y-2">
             {subjects.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between rounded-md bg-secondary p-3"
+                className="flex items-center justify-between rounded-md bg-secondary/50 p-3"
               >
                 <p className="font-semibold">{item.name}</p>
                 <p className="text-xs font-mono text-muted-foreground">{item.code}</p>
@@ -87,11 +89,11 @@ export function DashboardClient({ deadlines, subjects }: DashboardClientProps) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className={cardStyle}>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center justify-between text-sm font-medium">
             <span>To-Do List</span>
-            <ListTodo className="h-4 w-4 text-muted-foreground" />
+            <ListTodo className="h-4 w-4 text-primary" />
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -110,7 +112,7 @@ export function DashboardClient({ deadlines, subjects }: DashboardClientProps) {
             </form>
             <div className="space-y-2 pt-2">
               {todos.map((todo) => (
-                <div key={todo.id} className="flex items-center gap-3 rounded-md bg-secondary p-2.5">
+                <div key={todo.id} className="flex items-center gap-3 rounded-md bg-secondary/50 p-2.5">
                   <Checkbox
                     id={todo.id}
                     checked={todo.completed}

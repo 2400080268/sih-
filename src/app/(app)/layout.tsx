@@ -21,6 +21,7 @@ import {
   SidebarProvider,
   SidebarInset,
   SidebarTrigger,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/logo';
 import { getMainUserProfile } from '@/services/users';
@@ -35,7 +36,6 @@ const navItems = [
   { href: '/internships', icon: Briefcase, label: 'Internships' },
   { href: '/career', icon: Goal, label: 'Career Roadmap' },
   { href: '/map', icon: Map, label: 'College Map' },
-  { href: '/how-to', icon: HelpCircle, label: 'Help & Support' },
 ];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -46,7 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <Logo className="h-8 w-8 text-sidebar-primary" />
+            <Logo className="h-8 w-8 text-primary" />
             <span className="text-xl font-semibold text-sidebar-foreground">Campus Compass</span>
           </div>
         </SidebarHeader>
@@ -62,11 +62,20 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   </NavItemWrapper>
                 </SidebarMenuItem>
               ))}
+              <SidebarSeparator className="my-2"/>
+               <SidebarMenuItem>
+                  <NavItemWrapper href="/how-to">
+                     <Link href="/how-to" className="flex w-full items-center gap-2" title="Help & Support">
+                        <HelpCircle />
+                        <span>Help & Support</span>
+                     </Link>
+                  </NavItemWrapper>
+                </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur-sm sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
             <SidebarTrigger className="md:hidden"/>
             <div className="relative flex-1 md:grow-0">
                 {/* Future breadcrumbs can go here */}
