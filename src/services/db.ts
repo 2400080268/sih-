@@ -50,11 +50,14 @@ const initialData: Db = {
   sessions: []
 };
 
+// A simple lock mechanism to prevent race conditions
+let isWriting = false;
+let writeQueue: (() => void)[] = [];
+
 async function initializeDb(): Promise<void> {
   try {
     await fs.access(dbPath);
   } catch (error) {
-    // If the file doesn't exist, create it with initial data.
     await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
   }
 }
@@ -63,26 +66,40 @@ export async function readDb(): Promise<Db> {
   await initializeDb();
   try {
     const fileContent = await fs.readFile(dbPath, 'utf-8');
-    // If file is empty, it's a corrupted state. Re-initialize and read again.
     if (!fileContent.trim()) {
-      await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
-      const reinitializedContent = await fs.readFile(dbPath, 'utf-8');
-      return JSON.parse(reinitializedContent) as Db;
+      // If the file is empty, it's safer to return initialData and not overwrite.
+      return JSON.parse(JSON.stringify(initialData));
     }
     return JSON.parse(fileContent) as Db;
   } catch (error) {
-    // If parsing fails or any other read error, re-initialize and return initial data
-    console.error('Error reading or parsing db.json, re-initializing.', error);
-    await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
-    return initialData;
+    console.error('Error reading or parsing db.json, returning initial data.', error);
+    // In case of a read/parse error, return a copy of initial data to avoid mutation.
+    return JSON.parse(JSON.stringify(initialData));
   }
 }
 
 export async function writeDb(data: Db): Promise<void> {
-  await initializeDb();
-  try {
-    await fs.writeFile(dbPath, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (error) {
-    console.error('Error writing to db.json', error);
-  }
+  return new Promise((resolve) => {
+    const doWrite = async () => {
+      isWriting = true;
+      try {
+        await fs.writeFile(dbPath, JSON.stringify(data, null, 2), 'utf-8');
+      } catch (error) {
+        console.error('Error writing to db.json', error);
+      } finally {
+        isWriting = false;
+        resolve();
+        if (writeQueue.length > 0) {
+          const nextWrite = writeQueue.shift();
+          if (nextWrite) nextWrite();
+        }
+      }
+    };
+
+    if (isWriting) {
+      writeQueue.push(doWrite);
+    } else {
+      doWrite();
+    }
+  });
 }
