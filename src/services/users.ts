@@ -83,7 +83,6 @@ export async function getUserById(id: number): Promise<User | undefined> {
 export async function getMainUserProfile(): Promise<User | undefined> {
     const session = await getSession();
     if (!session?.userId) {
-        console.log("No session found, user is not logged in.");
         return undefined;
     }
     const user = await getUserById(session.userId);
@@ -125,13 +124,14 @@ const CreateUserSchema = z.object({
 
 type CreateUserInput = z.infer<typeof CreateUserSchema>;
 
-export async function createUser(data: CreateUserInput): Promise<User> {
+export async function createUser(data: CreateUserInput): Promise<User | null> {
   // Validate input data
   const validatedData = CreateUserSchema.parse(data);
 
   // Check if user already exists
   if (userStore.some(user => user.email === validatedData.email || user.userId === validatedData.userId)) {
-    throw new Error('A user with this email or User ID already exists.');
+    // Return null instead of throwing an error
+    return null;
   }
 
   const newId = userStore.length > 0 ? Math.max(...userStore.map(u => u.id)) + 1 : 1;
