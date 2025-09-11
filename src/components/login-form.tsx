@@ -16,7 +16,7 @@ import { validateUserCredentials } from '@/services/users';
 import { useState } from 'react';
 
 const formSchema = z.object({
-  email: z.string().email({ message: 'Please enter a valid email.' }),
+  credential: z.string().min(1, { message: 'Please enter your email or university ID.' }),
   password: z.string().min(1, { message: 'Password is required.' }),
 });
 
@@ -27,7 +27,7 @@ export function LoginForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: '',
+      credential: '',
       password: '',
     },
   });
@@ -35,7 +35,7 @@ export function LoginForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setSubmitting(true);
     try {
-      const user = await validateUserCredentials(values.email, values.password);
+      const user = await validateUserCredentials(values.credential, values.password);
       if (user) {
         toast({
           title: 'Login Successful',
@@ -46,7 +46,7 @@ export function LoginForm() {
         toast({
           variant: 'destructive',
           title: 'Login Failed',
-          description: 'Invalid email or password.',
+          description: 'Invalid credentials or password.',
         });
       }
     } catch (error) {
@@ -66,12 +66,12 @@ export function LoginForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <FormField
           control={form.control}
-          name="email"
+          name="credential"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email Address</FormLabel>
+              <FormLabel>Email or University ID</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. ananya.sharma@example.com" {...field} disabled={isSubmitting} />
+                <Input placeholder="e.g. ananya.sharma@example.com or 2100031234" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>

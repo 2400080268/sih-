@@ -73,8 +73,10 @@ export async function getAvailableUniversities(): Promise<string[]> {
     return availableUniversities;
 }
 
-export async function validateUserCredentials(email: string, password_provided: string): Promise<User | undefined> {
-    const user = userStore.find(u => u.email === email && u.password === password_provided);
+export async function validateUserCredentials(credential: string, password_provided: string): Promise<User | undefined> {
+    const user = userStore.find(u => 
+        (u.email === credential || u.universityId === credential) && u.password === password_provided
+    );
     if (user) {
         global.loggedInUserId = user.id;
     }
@@ -128,11 +130,11 @@ export async function createUser(data: CreateUserInput): Promise<User> {
   const validatedData = CreateUserSchema.parse(data);
 
   // Check if user already exists
-  if (userStore.some(user => user.email === validatedData.email)) {
+  if (userStore.some(user => user.email === validatedData.email || user.universityId === validatedData.universityId)) {
     // Instead of throwing an error, we can just return the existing user
     // or handle it as a silent failure, but for now we prevent app crash
-    console.warn('A user with this email already exists.');
-    return userStore.find(user => user.email === validatedData.email)!;
+    console.warn('A user with this email or university ID already exists.');
+    return userStore.find(user => user.email === validatedData.email || user.universityId === validatedData.universityId)!;
   }
 
   const newId = userStore.length > 0 ? Math.max(...userStore.map(u => u.id)) + 1 : 1;

@@ -49,6 +49,7 @@ export function RegistrationForm() {
   const [universities, setUniversities] = useState<string[]>([]);
   const [isSubmitting, setSubmitting] = useState(false);
   const [isSuccess, setSuccess] = useState(false);
+  const [createdUser, setCreatedUser] = useState<User | null>(null);
 
   useEffect(() => {
     async function fetchUniversities() {
@@ -79,9 +80,9 @@ export function RegistrationForm() {
   const handleNext = async () => {
     let isValid = false;
     if (step === 1) {
-      isValid = await trigger(["name", "email"]);
+      isValid = await trigger(["name", "email", "universityId"]);
     } else if (step === 2) {
-      isValid = await trigger(["university", "universityId", "dob"]);
+      isValid = await trigger(["university", "dob"]);
     } else if (step === 3) {
         isValid = await trigger(["branch", "year", "enrollmentYear"]);
     }
@@ -105,7 +106,7 @@ export function RegistrationForm() {
           return;
       }
       
-      const createdUser = await createUser({
+      const user = await createUser({
         name: values.name,
         email: values.email,
         university: values.university,
@@ -116,10 +117,18 @@ export function RegistrationForm() {
         enrollmentYear: parseInt(values.enrollmentYear, 10),
         password: values.password
       });
-      
-      console.log('Simulating sending welcome email to:', values.email);
-      setSuccess(true);
 
+      if (user) {
+        setCreatedUser(user);
+        setSuccess(true);
+        console.log('Simulating sending welcome email to:', values.email);
+      } else {
+         toast({
+            variant: 'destructive',
+            title: 'Registration Failed',
+            description: 'A user with this email or University ID already exists.',
+        })
+      }
     } catch (error) {
         console.error("Registration failed:", error);
         toast({
@@ -143,7 +152,6 @@ export function RegistrationForm() {
             <AlertDialogTitle>Registration Successful!</AlertDialogTitle>
             <AlertDialogDescription>
               Congratulations on joining Campus Compass! You can now sign in with your email and password.
-              A welcome email has been sent to your address.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -184,6 +192,19 @@ export function RegistrationForm() {
                   </FormItem>
                 )}
               />
+               <FormField
+                control={form.control}
+                name="universityId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>University ID</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. 2100031234" {...field} disabled={isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
           )}
 
@@ -211,19 +232,7 @@ export function RegistrationForm() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="universityId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>University ID</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g. 2100031234" {...field} disabled={isSubmitting} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+             
               <FormField
                 control={form.control}
                 name="dob"
