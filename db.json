@@ -41,11 +41,5 @@
       "enrollmentYear": 2024
     }
   ],
-  "sessions": [
-    {
-      "sessionId": "868b1f35-c0fa-4872-85cc-7c5993b6da1f",
-      "userId": 4,
-      "expires": "2025-09-18T18:49:37.028Z"
-    }
-  ]
+  "sessions": []
 }
