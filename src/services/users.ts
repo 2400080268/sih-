@@ -1,9 +1,9 @@
 
-
 'use server';
 
 import { z } from 'zod';
 import { createSession, getSession } from './session';
+import { readDb, writeDb } from './db';
 
 export type User = {
     id: number;
@@ -18,7 +18,6 @@ export type User = {
     enrollmentYear?: number;
     dob?: string;
     university?: string;
-    // For simplicity in this example, we'll store passwords plaintext.
     // In a real application, NEVER do this. Always hash and salt passwords.
     password?: string; 
 };
@@ -27,46 +26,13 @@ const availableUniversities = [
     'Koneru Lakshmaiah Education Foundation (KLU)',
 ]
 
-// In-memory store for users to persist across requests in a dev environment.
-// This is a workaround for the stateless nature of server actions.
-if (typeof (global as any).userStore === 'undefined') {
-  (global as any).userStore = [
-    {
-        id: 1,
-        name: 'Admin Office',
-        initials: 'AO',
-        avatarUrl: 'https://picsum.photos/seed/admin/100',
-    },
-    {
-        id: 2,
-        name: 'Cultural Committee',
-        initials: 'CC',
-        avatarUrl: 'https://picsum.photos/seed/culture/100',
-    },
-    {
-        id: 3,
-        name: 'Ananya Sharma',
-        initials: 'AS',
-        avatarUrl: 'https://picsum.photos/seed/ananya/100',
-        userId: 'ananya_sharma',
-        email: 'ananya.sharma@klu.ac.in',
-        branch: 'Computer Science & Engineering',
-        year: '3rd Year',
-        enrollmentYear: 2021,
-        dob: '2003-05-15T00:00:00.000Z',
-        university: 'Koneru Lakshmaiah Education Foundation (KLU)',
-        password: 'password123',
-    }
-  ];
-}
-const userStore: User[] = (global as any).userStore;
-
 export async function getAvailableUniversities(): Promise<string[]> {
     return availableUniversities;
 }
 
 export async function validateUserCredentials(credential: string, password_provided: string): Promise<User | null> {
-    const user = userStore.find(u => 
+    const db = await readDb();
+    const user = db.users.find(u => 
         (u.email === credential || u.userId === credential) && u.password === password_provided
     );
     if (user) {
@@ -78,7 +44,8 @@ export async function validateUserCredentials(credential: string, password_provi
 
 
 export async function getUserById(id: number): Promise<User | undefined> {
-    return userStore.find(user => user.id === id);
+    const db = await readDb();
+    return db.users.find(user => user.id === id);
 }
 
 export async function getMainUserProfile(): Promise<User | undefined> {
@@ -91,23 +58,23 @@ export async function getMainUserProfile(): Promise<User | undefined> {
 }
 
 export async function getAllUsers(): Promise<User[]> {
-    return userStore;
+    const db = await readDb();
+    return db.users;
 }
 
 export async function updateUser(id: number, data: Partial<User>): Promise<User> {
-    const userIndex = userStore.findIndex(u => u.id === id);
+    const db = await readDb();
+    const userIndex = db.users.findIndex(u => u.id === id);
     if (userIndex === -1) {
         throw new Error('User not found');
     }
     
-    // Create a new object for the updated user to avoid direct mutation
-    const updatedUser = { ...userStore[userIndex], ...data };
+    const updatedUser = { ...db.users[userIndex], ...data };
+    db.users[userIndex] = updatedUser;
     
-    // Replace the old user object with the new one
-    userStore[userIndex] = updatedUser;
+    await writeDb(db);
     
     console.log("Updated user:", updatedUser);
-    
     return updatedUser;
 }
 
@@ -126,16 +93,15 @@ const CreateUserSchema = z.object({
 type CreateUserInput = z.infer<typeof CreateUserSchema>;
 
 export async function createUser(data: CreateUserInput): Promise<User | null> {
-  // Validate input data
   const validatedData = CreateUserSchema.parse(data);
 
-  // Check if user already exists
-  if (userStore.some(user => user.email === validatedData.email || user.userId === validatedData.userId)) {
-    // Return null instead of throwing an error
+  const db = await readDb();
+
+  if (db.users.some(user => user.email === validatedData.email || user.userId === validatedData.userId)) {
     return null;
   }
 
-  const newId = userStore.length > 0 ? Math.max(...userStore.map(u => u.id)) + 1 : 1;
+  const newId = db.users.length > 0 ? Math.max(...db.users.map(u => u.id)) + 1 : 1;
   const initials = validatedData.name.split(' ').map(n => n[0]).join('').toUpperCase();
   
   const newUser: User = {
@@ -145,17 +111,18 @@ export async function createUser(data: CreateUserInput): Promise<User | null> {
     university: validatedData.university,
     userId: validatedData.userId,
     dob: validatedData.dob,
-    password: validatedData.password, // Remember: In a real app, HASH this password!
+    password: validatedData.password,
     initials: initials,
-    avatarUrl: `https://picsum.photos/seed/${newId}/100`, // Placeholder avatar
+    avatarUrl: `https://picsum.photos/seed/${newId}/100`,
     branch: validatedData.branch,
     year: validatedData.year,
     enrollmentYear: validatedData.enrollmentYear,
   };
 
-  userStore.push(newUser);
+  db.users.push(newUser);
+  await writeDb(db);
+
   console.log("New user created and stored:", newUser);
-  console.log("Current user store size:", userStore.length);
 
   return newUser;
 }
