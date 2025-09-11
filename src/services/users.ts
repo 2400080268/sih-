@@ -61,8 +61,7 @@ export async function getAvailableUniversities(): Promise<string[]> {
 }
 
 export async function validateUserCredentials(universityId: string, password_provided: string): Promise<User | undefined> {
-    const allUsers = await getAllUsers();
-    const user = allUsers.find(u => u.universityId === universityId && u.password === password_provided);
+    const user = users.find(u => u.universityId === universityId && u.password === password_provided);
     return user;
 }
 
