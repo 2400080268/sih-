@@ -14,13 +14,14 @@ export function SplineLogo({ className }: { className?: string }) {
     }
 
   return (
-    <div className={cn("relative h-48 w-48 md:h-64 md:w-64", className)}>
+    <div className={cn("absolute inset-0", className)}>
         {isLoading && (
              <div className="absolute inset-0 flex items-center justify-center bg-background">
                 <div className="h-16 w-16 animate-pulse rounded-full bg-muted"></div>
             </div>
         )}
         <Spline
+            className="h-full w-full"
             scene="https://prod.spline.design/hMW9FBc71IGwe90n/scene.splinecode"
             onLoad={onLoad}
         />
