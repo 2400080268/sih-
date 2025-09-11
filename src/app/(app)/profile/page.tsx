@@ -1,9 +1,15 @@
 
 import { getUserProfile } from "@/services/profile";
 import { ProfileClient } from "./profile-client";
+import { redirect } from "next/navigation";
+import { getMainUserProfile } from "@/services/users";
 
 export default async function ProfilePage() {
-    const user = await getUserProfile();
+    const user = await getMainUserProfile();
+
+    if (!user) {
+        redirect('/');
+    }
     
     return (
         <div className="flex flex-col gap-8 max-w-4xl mx-auto">
