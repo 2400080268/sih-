@@ -1,7 +1,5 @@
 
 
-'use client';
-
 import {
   BookCopy,
   Briefcase,
@@ -17,7 +15,6 @@ import {
   Goal,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
 import {
   Sidebar,
   SidebarContent,
@@ -32,9 +29,9 @@ import {
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Logo } from '@/components/logo';
-import { useEffect, useState } from 'react';
-import { getMainUserProfile, User as UserType } from '@/services/users';
-import { clearSession } from '@/services/session';
+import { User as UserType, getMainUserProfile } from '@/services/users';
+import { AppLayoutClient } from './layout-client';
+
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -47,30 +44,8 @@ const navItems = [
   { href: '/how-to', icon: HelpCircle, label: 'Help & Support' },
 ];
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [user, setUser] = useState<UserType | null>(null);
-
-  useEffect(() => {
-    async function fetchUser() {
-      try {
-        const userProfile = await getMainUserProfile();
-        setUser(userProfile || null);
-      } catch (error) {
-        console.error("Failed to fetch user profile", error);
-        setUser(null);
-      }
-    }
-    fetchUser();
-  }, [pathname]) // Refetch user on route change to keep data fresh
-
-  const handleLogout = async (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    await clearSession();
-    router.push('/');
-    router.refresh();
-  }
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const user = await getMainUserProfile();
 
   return (
     <SidebarProvider>
@@ -84,20 +59,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === item.href}
-                  tooltip={{
-                    children: item.label,
-                  }}
-                >
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              <AppLayoutClient.NavItem key={item.href} href={item.href} icon={item.icon} label={item.label} />
             ))}
           </SidebarMenu>
         </SidebarContent>
@@ -106,7 +68,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {user && (
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={{ children: user.name }} isActive={pathname === '/profile'}>
+                <SidebarMenuButton asChild tooltip={{ children: user.name }}>
                   <Link href="/profile">
                     <Avatar className="h-8 w-8">
                       <AvatarImage src={user.avatarUrl} alt="User" data-ai-hint="profile picture" />
@@ -118,28 +80,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </SidebarMenuItem>
             )}
              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={{ children: 'Profile' }} isActive={pathname === '/profile'}>
-                  <Link href="/profile">
-                    <User/>
-                    <span>Profile</span>
-                  </Link>
-                </SidebarMenuButton>
+                <AppLayoutClient.NavItem href="/profile" icon={User} label="Profile" />
               </SidebarMenuItem>
              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={{ children: 'Settings' }} isActive={pathname === '/settings'}>
-                  <Link href="/settings">
-                    <Settings/>
-                    <span>Settings</span>
-                  </Link>
-                </SidebarMenuButton>
+                <AppLayoutClient.NavItem href="/settings" icon={Settings} label="Settings" />
               </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip={{ children: 'Logout' }}>
-                <Link href="/" onClick={handleLogout}>
-                  <LogOut />
-                  <span>Logout</span>
-                </Link>
-              </SidebarMenuButton>
+                <AppLayoutClient.LogoutButton />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
