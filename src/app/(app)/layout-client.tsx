@@ -28,7 +28,7 @@ function LogoutButton() {
       <Link href="/" onClick={handleLogout}>
         <LogOut />
         <span>Logout</span>
-      </A>
+      </Link>
     </SidebarMenuButton>
   )
 }
