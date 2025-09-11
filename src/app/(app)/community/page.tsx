@@ -1,9 +1,10 @@
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAnnouncements } from "@/services/community";
-import { formatDistanceToNow } from "date-fns";
 import { ExternalLink } from "lucide-react";
+import { CommunityTimestamp } from "./community-timestamp";
 
 export default async function CommunityPage() {
   const announcements = await getAnnouncements();
@@ -47,9 +48,7 @@ export default async function CommunityPage() {
                   <AvatarFallback>{announcement.author.initials}</AvatarFallback>
                 </Avatar>
                 <span>{announcement.author.name}</span>
-                <span className="text-xs text-muted-foreground/80">
-                  &bull; {formatDistanceToNow(new Date(announcement.timestamp), { addSuffix: true })}
-                </span>
+                <CommunityTimestamp timestamp={announcement.timestamp} />
               </CardDescription>
             </CardHeader>
             <CardContent>
