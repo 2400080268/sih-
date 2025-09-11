@@ -46,7 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <Logo className="h-8 w-8 text-primary" />
+            <Logo className="h-8 w-8 text-foreground" />
             <span className="text-xl font-semibold text-sidebar-foreground">Campus Compass</span>
           </div>
         </SidebarHeader>
