@@ -12,10 +12,19 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft } from 'lucide-react';
-import { createUser, getAvailableUniversities } from '@/services/users';
+import { createUser, getAvailableUniversities, User } from '@/services/users';
 import { useEffect, useState } from 'react';
 import { Progress } from './ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 const formSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
@@ -35,6 +44,7 @@ export function RegistrationForm() {
   const [step, setStep] = useState(1);
   const [universities, setUniversities] = useState<string[]>([]);
   const [isSubmitting, setSubmitting] = useState(false);
+  const [newUser, setNewUser] = useState<User | null>(null);
 
   useEffect(() => {
     async function fetchUniversities() {
@@ -85,7 +95,7 @@ export function RegistrationForm() {
           return;
       }
       
-      await createUser({
+      const createdUser = await createUser({
         name: values.name,
         email: values.email,
         university: values.university,
@@ -95,12 +105,7 @@ export function RegistrationForm() {
       
       console.log('Simulating sending welcome email to:', values.email);
 
-      toast({
-          title: 'Registration Successful!',
-          description: 'Congratulations on joining! You can now sign in.',
-      })
-      
-      router.push('/');
+      setNewUser(createdUser);
 
     } catch (error) {
         console.error("Registration failed:", error);
@@ -118,144 +123,165 @@ export function RegistrationForm() {
   const progress = (step / totalSteps) * 100;
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <Progress value={progress} className="mb-6" />
+    <>
+      <AlertDialog open={!!newUser}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Registration Successful!</AlertDialogTitle>
+            <AlertDialogDescription>
+              Congratulations on joining Campus Compass! Please use the following University ID to sign in.
+              <div className="my-4 p-3 rounded-md bg-secondary text-center">
+                <p className="text-sm text-muted-foreground">Your University ID is:</p>
+                <p className="text-lg font-bold text-primary">{newUser?.universityId}</p>
+              </div>
+              A welcome email has been sent to {newUser?.email}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => router.push('/')}>Go to Sign In</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <Progress value={progress} className="mb-6" />
 
-        {step === 1 && (
-          <div className="space-y-4 animate-in fade-in-0 duration-300">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g. Ananya Sharma" {...field} disabled={isSubmitting} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email Address</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g. ananya.sharma@example.com" {...field} disabled={isSubmitting} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-        )}
-
-        {step === 2 && (
-          <div className="space-y-4 animate-in fade-in-0 duration-300">
-             <FormField
-              control={form.control}
-              name="university"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>University</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
+          {step === 1 && (
+            <div className="space-y-4 animate-in fade-in-0 duration-300">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Full Name</FormLabel>
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select your university" />
-                      </SelectTrigger>
+                      <Input placeholder="e.g. Ananya Sharma" {...field} disabled={isSubmitting} />
                     </FormControl>
-                    <SelectContent>
-                      {universities.map(uni => (
-                        <SelectItem key={uni} value={uni}>{uni}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="dob"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Date of Birth</FormLabel>
-                  <FormControl>
-                    <Input placeholder="DD/MM/YYYY" {...field} disabled={isSubmitting} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-        )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email Address</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. ananya.sharma@example.com" {...field} disabled={isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          )}
 
-        {step === 3 && (
-          <div className="space-y-4 animate-in fade-in-0 duration-300">
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} disabled={isSubmitting} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="confirmPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Confirm Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} disabled={isSubmitting} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-        )}
-        
-        <div className="flex justify-between gap-4">
-          {step > 1 && (
-            <Button type="button" variant="outline" onClick={handlePrev} className="w-full" disabled={isSubmitting}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back
-            </Button>
+          {step === 2 && (
+            <div className="space-y-4 animate-in fade-in-0 duration-300">
+              <FormField
+                control={form.control}
+                name="university"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>University</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select your university" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {universities.map(uni => (
+                          <SelectItem key={uni} value={uni}>{uni}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="dob"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Date of Birth</FormLabel>
+                    <FormControl>
+                      <Input placeholder="DD/MM/YYYY" {...field} disabled={isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-4 animate-in fade-in-0 duration-300">
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="••••••••" {...field} disabled={isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Confirm Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="••••••••" {...field} disabled={isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
           )}
           
-          {step < totalSteps && (
-            <Button type="button" onClick={handleNext} className="w-full" disabled={isSubmitting}>
-              Next
-            </Button>
-          )}
+          <div className="flex justify-between gap-4">
+            {step > 1 && (
+              <Button type="button" variant="outline" onClick={handlePrev} className="w-full" disabled={isSubmitting}>
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back
+              </Button>
+            )}
+            
+            {step < totalSteps && (
+              <Button type="button" onClick={handleNext} className="w-full" disabled={isSubmitting}>
+                Next
+              </Button>
+            )}
 
-          {step === totalSteps && (
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? 'Creating Account...' : 'Create Account'}
-            </Button>
-          )}
-        </div>
+            {step === totalSteps && (
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? 'Creating Account...' : 'Create Account'}
+              </Button>
+            )}
+          </div>
 
-        <div className='text-center pt-2'>
-            <p className="text-sm text-muted-foreground">
-                Already have an account?{' '}
-                <Button variant="link" asChild className="p-0 h-auto">
-                    <Link href="/">
-                    Sign In
-                    </Link>
-                </Button>
-            </p>
-        </div>
-      </form>
-    </Form>
+          <div className='text-center pt-2'>
+              <p className="text-sm text-muted-foreground">
+                  Already have an account?{' '}
+                  <Button variant="link" asChild className="p-0 h-auto">
+                      <Link href="/">
+                      Sign In
+                      </Link>
+                  </Button>
+              </p>
+          </div>
+        </form>
+      </Form>
+    </>
   );
 }
