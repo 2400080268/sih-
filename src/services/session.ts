@@ -32,16 +32,13 @@ export async function getSession() {
     return null;
   }
   
-  if (!sessionStore.has(sessionId)) {
-    console.log(`Invalid session ID from cookie: ${sessionId}`);
-    // Clear the invalid cookie
-    cookies().delete(SESSION_COOKIE_NAME);
-    return null;
-  }
-  
   const userId = sessionStore.get(sessionId);
+
   if (!userId) {
-     console.log(`Session ID exists, but no user ID found: ${sessionId}`);
+    // The session ID from the cookie is invalid (e.g., server restarted, session expired).
+    // Clear the invalid cookie from the browser.
+    console.log(`Invalid session ID from cookie: ${sessionId}. Clearing cookie.`);
+    cookies().delete(SESSION_COOKIE_NAME);
     return null;
   }
   
