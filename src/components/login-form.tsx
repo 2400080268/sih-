@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,14 +11,19 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Separator } from './ui/separator';
+import { useToast } from '@/hooks/use-toast';
+import { validateUserCredentials } from '@/services/users';
+import { useState } from 'react';
 
 const formSchema = z.object({
   universityId: z.string().min(1, { message: 'University ID is required.' }),
-  password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  password: z.string().min(1, { message: 'Password is required.' }),
 });
 
 export function LoginForm() {
   const router = useRouter();
+  const { toast } = useToast();
+  const [isSubmitting, setSubmitting] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -26,11 +32,33 @@ export function LoginForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // In a real app, you would handle authentication here.
-    console.log('Login data:', values);
-    // For this demo, we'll just redirect to the dashboard.
-    router.push('/dashboard');
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setSubmitting(true);
+    try {
+      const user = await validateUserCredentials(values.universityId, values.password);
+      if (user) {
+        toast({
+          title: 'Login Successful',
+          description: `Welcome back, ${user.name}!`,
+        });
+        router.push('/dashboard');
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Login Failed',
+          description: 'Invalid University ID or password.',
+        });
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      toast({
+        variant: 'destructive',
+        title: 'An Error Occurred',
+        description: 'Something went wrong. Please try again.',
+      });
+    } finally {
+        setSubmitting(false);
+    }
   }
 
   return (
@@ -43,7 +71,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>University ID</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. 2021UCS1234" {...field} />
+                <Input placeholder="e.g. 2100031234" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -56,14 +84,14 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="••••••••" {...field} />
+                <Input type="password" placeholder="••••••••" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" size="lg">
-          Sign In
+        <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
+          {isSubmitting ? 'Signing In...' : 'Sign In'}
         </Button>
         <div className="relative pt-2">
           <div className="absolute inset-0 flex items-center">

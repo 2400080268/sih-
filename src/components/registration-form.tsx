@@ -12,14 +12,15 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft } from 'lucide-react';
-import { createUser } from '@/services/users';
-import { useState } from 'react';
+import { createUser, getAvailableUniversities } from '@/services/users';
+import { useEffect, useState } from 'react';
 import { Progress } from './ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 const formSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
   email: z.string().email({ message: 'Please enter a valid email address.' }),
-  university: z.string().min(1, { message: 'University name is required.' }),
+  university: z.string().min(1, { message: 'Please select your university.' }),
   dob: z.string().min(1, { message: 'Date of birth is required.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   confirmPassword: z.string()
@@ -32,6 +33,15 @@ export function RegistrationForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [step, setStep] = useState(1);
+  const [universities, setUniversities] = useState<string[]>([]);
+
+  useEffect(() => {
+    async function fetchUniversities() {
+      const available = await getAvailableUniversities();
+      setUniversities(available);
+    }
+    fetchUniversities();
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -68,7 +78,8 @@ export function RegistrationForm() {
       const [day, month, year] = values.dob.split('/');
       const formattedDate = new Date(`${year}-${month}-${day}`);
       if (isNaN(formattedDate.getTime())) {
-          throw new Error("Invalid date format. Please use DD/MM/YYYY.");
+          form.setError("dob", { type: "manual", message: "Please use DD/MM/YYYY format." });
+          return;
       }
       
       await createUser({
@@ -139,15 +150,24 @@ export function RegistrationForm() {
 
         {step === 2 && (
           <div className="space-y-4 animate-in fade-in-0 duration-300">
-            <FormField
+             <FormField
               control={form.control}
               name="university"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>University Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g. Indian Institute of Technology, Delhi" {...field} />
-                  </FormControl>
+                  <FormLabel>University</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select your university" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {universities.map(uni => (
+                        <SelectItem key={uni} value={uni}>{uni}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

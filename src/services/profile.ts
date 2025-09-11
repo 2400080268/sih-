@@ -12,10 +12,5 @@ export async function getUserProfile(): Promise<UserProfile> {
     if (!user) {
         throw new Error("Main user profile not found");
     }
-    // Ensure all required fields for UserProfile are present
-    if (!user.universityId || !user.email || !user.branch || !user.year || !user.enrollmentYear || !user.dob || !user.university) {
-        throw new Error("User data is incomplete for a full profile");
-    }
     return user as UserProfile;
 }
-

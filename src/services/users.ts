@@ -21,6 +21,10 @@ export type User = {
     password?: string; 
 };
 
+const availableUniversities = [
+    'Koneru Lakshmaiah Education Foundation (KLU)',
+]
+
 // This acts as our "mini database" of users.
 const users: User[] = [
     {
@@ -40,16 +44,26 @@ const users: User[] = [
         name: 'Ananya Sharma',
         initials: 'AS',
         avatarUrl: 'https://picsum.photos/100',
-        universityId: '2021UCS1234',
-        email: 'ananya.sharma@university.edu',
+        universityId: '2100031234',
+        email: 'ananya.sharma@klu.ac.in',
         branch: 'Computer Science & Engineering',
         year: '3rd Year',
         enrollmentYear: 2021,
         dob: '2003-05-15',
-        university: 'Indian Institute of Technology, Delhi',
+        university: 'Koneru Lakshmaiah Education Foundation (KLU)',
         password: 'password123',
     }
 ];
+
+export async function getAvailableUniversities(): Promise<string[]> {
+    return availableUniversities;
+}
+
+export async function validateUserCredentials(universityId: string, password_provided: string): Promise<User | undefined> {
+    const user = users.find(u => u.universityId === universityId && u.password === password_provided);
+    return user;
+}
+
 
 export async function getUserById(id: number): Promise<User | undefined> {
     return users.find(user => user.id === id);
@@ -57,6 +71,7 @@ export async function getUserById(id: number): Promise<User | undefined> {
 
 export async function getMainUserProfile(): Promise<User | undefined> {
     // For this demo, we'll assume the main user is the one with ID 3.
+    // In a real app, this would be the currently logged-in user.
     return users.find(user => user.id === 3);
 }
 
@@ -85,6 +100,10 @@ export async function createUser(data: CreateUserInput): Promise<User> {
 
   const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
   const initials = validatedData.name.split(' ').map(n => n[0]).join('').toUpperCase();
+  const enrollmentYear = new Date().getFullYear();
+  // Generate a mock university ID. In a real scenario, this would be officially assigned.
+  const universityId = `${enrollmentYear % 100}000${newId}`;
+
 
   const newUser: User = {
     id: newId,
@@ -95,11 +114,10 @@ export async function createUser(data: CreateUserInput): Promise<User> {
     password: validatedData.password, // Remember: In a real app, HASH this password!
     initials: initials,
     avatarUrl: `https://picsum.photos/seed/${newId}/100`, // Placeholder avatar
-    // Set defaults for other optional fields
-    universityId: `TEMP${newId}`, // Temporary ID
+    universityId: universityId, 
     branch: 'Not Specified',
     year: '1st Year',
-    enrollmentYear: new Date().getFullYear(),
+    enrollmentYear: enrollmentYear,
   };
 
   users.push(newUser);
