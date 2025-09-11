@@ -63,12 +63,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       }
     }
     fetchUser();
-  }, [])
+  }, [pathname]) // Refetch user on route change to keep data fresh
 
   const handleLogout = async (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     await clearSession();
     router.push('/');
+    router.refresh();
   }
 
   return (
