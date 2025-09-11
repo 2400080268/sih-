@@ -7,7 +7,8 @@ export default async function ProfilePage() {
     const user = await getMainUserProfile();
 
     if (!user) {
-        // If no user is logged in, redirect them to the home/login page.
+        // This is a failsafe. The main layout should prevent unauthenticated access,
+        // but if it somehow happens, we redirect to login.
         redirect('/');
     }
     
