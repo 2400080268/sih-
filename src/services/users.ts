@@ -51,7 +51,7 @@ const users: User[] = [
         branch: 'Computer Science & Engineering',
         year: '3rd Year',
         enrollmentYear: 2021,
-        dob: '2003-05-15',
+        dob: '2003-05-15T00:00:00.000Z',
         university: 'Koneru Lakshmaiah Education Foundation (KLU)',
         password: 'password123',
     }
@@ -59,10 +59,10 @@ const users: User[] = [
 
 // In-memory store for newly created users to persist across requests in a dev environment.
 // This is a workaround for the stateless nature of server actions.
-if (typeof global.globalUsers === 'undefined') {
-  global.globalUsers = [...users];
+if (typeof (global as any).globalUsers === 'undefined') {
+  (global as any).globalUsers = [...users];
 }
-const userStore: User[] = global.globalUsers;
+const userStore: User[] = (global as any).globalUsers;
 
 export async function getAvailableUniversities(): Promise<string[]> {
     return availableUniversities;
@@ -85,7 +85,7 @@ export async function getUserById(id: number): Promise<User | undefined> {
 
 export async function getMainUserProfile(): Promise<User | undefined> {
     const session = await getSession();
-    if (!session) {
+    if (!session?.userId) {
         return undefined;
     }
     return userStore.find(user => user.id === session.userId);
@@ -105,13 +105,12 @@ export async function updateUser(id: number, data: Partial<User>): Promise<User>
     userStore[userIndex] = updatedUser;
     
     // Find the original global user array and update it
-    const globalUserIndex = (global.globalUsers as User[]).findIndex(u => u.id === id);
+    const globalUserIndex = ((global as any).globalUsers as User[]).findIndex(u => u.id === id);
     if (globalUserIndex !== -1) {
-        (global.globalUsers as User[])[globalUserIndex] = updatedUser;
+        ((global as any).globalUsers as User[])[globalUserIndex] = updatedUser;
     }
     
     console.log("Updated user:", updatedUser);
-    console.log("Current user database:", userStore);
     
     return updatedUser;
 }
@@ -167,9 +166,8 @@ export async function createUser(data: CreateUserInput): Promise<User> {
 
   userStore.push(newUser);
   // Also push to the global store to ensure it persists across requests in dev
-  (global.globalUsers as User[]).push(newUser);
+  ((global as any).globalUsers as User[]).push(newUser);
   console.log("New user created:", newUser);
-  console.log("Current user database:", userStore);
 
   return newUser;
 }

@@ -41,7 +41,7 @@ export function CareerRoadmapClient({ careerRoadmaps }: CareerRoadmapClientProps
   };
   
   const completedCount = roadmap.filter(item => item.completed).length;
-  const progressPercentage = (completedCount / roadmap.length) * 100;
+  const progressPercentage = roadmap.length > 0 ? (completedCount / roadmap.length) * 100 : 0;
 
   return (
     <div className="space-y-6">

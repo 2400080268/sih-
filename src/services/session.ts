@@ -7,10 +7,10 @@ import { v4 as uuidv4 } from 'uuid';
 
 // In a real app, this session store should be a database or a Redis cache.
 // For this example, we use a global in-memory object.
-if (typeof global.sessionStore === 'undefined') {
-  global.sessionStore = new Map<string, number>();
+if (typeof (global as any).sessionStore === 'undefined') {
+  (global as any).sessionStore = new Map<string, number>();
 }
-const sessionStore: Map<string, number> = global.sessionStore;
+const sessionStore: Map<string, number> = (global as any).sessionStore;
 
 const SESSION_COOKIE_NAME = 'campus-compass-session';
 
@@ -29,13 +29,19 @@ export async function createSession(userId: number) {
 export async function getSession() {
   const sessionId = cookies().get(SESSION_COOKIE_NAME)?.value;
   if (!sessionId) {
-    console.log("No session cookie found");
+    return null;
+  }
+  
+  if (!sessionStore.has(sessionId)) {
+    console.log(`Invalid session ID from cookie: ${sessionId}`);
+    // Clear the invalid cookie
+    cookies().delete(SESSION_COOKIE_NAME);
     return null;
   }
   
   const userId = sessionStore.get(sessionId);
   if (!userId) {
-     console.log(`Invalid session ID: ${sessionId}`);
+     console.log(`Session ID exists, but no user ID found: ${sessionId}`);
     return null;
   }
   

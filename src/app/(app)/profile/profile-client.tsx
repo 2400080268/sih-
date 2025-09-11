@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { ExternalLink, Edit } from 'lucide-react';
-import { format, parse } from 'date-fns';
+import { format, parse, isValid } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import type { UserProfile } from '@/services/profile';
 import { updateUserProfile } from '@/services/profile';
@@ -44,24 +44,36 @@ export function ProfileClient({ user: initialUser }: { user: UserProfile }) {
     const handleSave = async () => {
         setIsSubmitting(true);
         try {
-            // The dob is expected in 'yyyy-MM-dd' from the input[type=date], no parsing needed.
-            // If it comes from a text input, it must be parsed.
-            // For this example, assuming a text input like "Month dd, yyyy"
+            // DOB can be in different formats, so we need to handle it carefully.
+            // The initial DOB is an ISO string. The input gives "MMMM dd, yyyy".
             const dobString = user.dob || '';
-            const parsedDate = parse(dobString, "MMMM dd, yyyy", new Date());
-            const formattedDob = !isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : initialUser.dob;
+            let dobToSave = initialUser.dob;
+
+            // Try parsing "MMMM dd, yyyy"
+            let parsedDate = parse(dobString, "MMMM dd, yyyy", new Date());
+
+            // If invalid, it might already be an ISO string or another format
+            if (!isValid(parsedDate)) {
+                 parsedDate = new Date(dobString);
+            }
+
+            if (isValid(parsedDate)) {
+                dobToSave = parsedDate.toISOString();
+            }
 
             const updatedUser = {
                 ...user,
-                dob: formattedDob,
+                dob: dobToSave,
                 enrollmentYear: user.enrollmentYear ? parseInt(String(user.enrollmentYear), 10) : undefined,
             };
+
             await updateUserProfile(updatedUser);
             toast({ title: "Profile Updated", description: "Your information has been saved." });
             setIsEditing(false);
-            // Refresh server components
+            // Refresh server components to get the latest user data
             router.refresh(); 
         } catch (error) {
+            console.error(error);
             toast({ variant: 'destructive', title: "Update Failed", description: "Could not save your changes." });
         } finally {
             setIsSubmitting(false);
@@ -69,7 +81,7 @@ export function ProfileClient({ user: initialUser }: { user: UserProfile }) {
         }
     };
     
-    const dobFormatted = user.dob ? format(new Date(user.dob), "MMMM dd, yyyy") : '';
+    const dobFormatted = user.dob && isValid(new Date(user.dob)) ? format(new Date(user.dob), "MMMM dd, yyyy") : '';
 
     return (
         <>
@@ -81,8 +93,8 @@ export function ProfileClient({ user: initialUser }: { user: UserProfile }) {
                             <AvatarFallback>{user.initials}</AvatarFallback>
                         </Avatar>
                         <div>
-                            <CardTitle className="text-2xl">{user.universityId}</CardTitle>
-                            <p className="text-muted-foreground">{user.name}</p>
+                            <CardTitle className="text-2xl">{user.name}</CardTitle>
+                            <p className="text-muted-foreground">{user.universityId}</p>
                         </div>
                     </div>
                     <Button variant={isEditing ? "default" : "outline"} onClick={handleEditToggle} size="sm" className="gap-2">
