@@ -360,20 +360,18 @@ export function RegistrationForm() {
           )}
           
           <div className="flex justify-between gap-4 pt-2">
-            {step > 1 && (
+            {step > 1 ? (
               <Button type="button" variant="outline" onClick={handlePrev} className="w-full" disabled={isSubmitting}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back
               </Button>
-            )}
+            ) : <div className='w-full' />}
             
-            {step < totalSteps && (
+            {step < totalSteps ? (
               <Button type="button" onClick={handleNext} className="w-full" disabled={isSubmitting}>
                 Next
               </Button>
-            )}
-
-            {step === totalSteps && (
+            ) : (
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? 'Creating Account...' : 'Create Account'}
               </Button>

@@ -54,6 +54,7 @@ async function initializeDb(): Promise<void> {
   try {
     await fs.access(dbPath);
   } catch (error) {
+    // If the file doesn't exist, create it with initial data.
     await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
   }
 }
@@ -62,13 +63,17 @@ export async function readDb(): Promise<Db> {
   await initializeDb();
   try {
     const fileContent = await fs.readFile(dbPath, 'utf-8');
-    if (!fileContent) {
+    // If file is empty, it's a corrupted state. Re-initialize and read again.
+    if (!fileContent.trim()) {
       await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
-      return initialData;
+      const reinitializedContent = await fs.readFile(dbPath, 'utf-8');
+      return JSON.parse(reinitializedContent) as Db;
     }
     return JSON.parse(fileContent) as Db;
   } catch (error) {
-    console.error('Error reading from db.json, returning initial data', error);
+    // If parsing fails or any other read error, re-initialize and return initial data
+    console.error('Error reading or parsing db.json, re-initializing.', error);
+    await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
     return initialData;
   }
 }
