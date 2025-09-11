@@ -21,10 +21,7 @@ import { Progress } from './ui/progress';
 
 const formSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
-  email: z.string().email({ message: 'Please enter a valid university email.' }).refine(
-    (email) => email.endsWith('.edu'),
-    { message: 'Only university email addresses (.edu) are allowed.' }
-  ),
+  email: z.string().email({ message: 'Please enter a valid email address.' }),
   university: z.string().min(1, { message: 'University name is required.' }),
   dob: z.date({
     required_error: "A date of birth is required.",
@@ -127,9 +124,9 @@ export function RegistrationForm() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>University Email</FormLabel>
+                  <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. ananya.sharma@university.edu" {...field} />
+                    <Input placeholder="e.g. ananya.sharma@example.com" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
