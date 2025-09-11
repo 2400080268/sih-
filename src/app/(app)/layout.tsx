@@ -76,24 +76,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             {user && (
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip={{ children: user.name }}>
-                  <Link href="/profile">
+                  <div className="flex items-center gap-2">
                     <Avatar className="h-8 w-8">
                       <AvatarImage src={user.avatarUrl} alt="User" data-ai-hint="profile picture" />
                       <AvatarFallback>{user.initials}</AvatarFallback>
                     </Avatar>
                     <span>{user.name}</span>
-                  </Link>
+                  </div>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             )}
-            <SidebarMenuItem>
-                 <NavItemWrapper href="/profile">
-                    <Link href="/profile" className="flex w-full items-center gap-2" title="Profile">
-                        <User/>
-                        <span>Profile</span>
-                    </Link>
-                 </NavItemWrapper>
-            </SidebarMenuItem>
             <SidebarMenuItem>
                 <NavItemWrapper href="/settings">
                     <Link href="/settings" className="flex w-full items-center gap-2" title="Settings">
