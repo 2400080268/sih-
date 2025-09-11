@@ -26,7 +26,7 @@ import {
 import { Logo } from '@/components/logo';
 import { getMainUserProfile } from '@/services/users';
 import { NavItemWrapper, ProfileButton } from './layout-client';
-import { createSession, getSession } from '@/services/session';
+import { getSession } from '@/services/session';
 
 
 const navItems = [
@@ -40,13 +40,10 @@ const navItems = [
 ];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  // This is a temporary solution for the demo to ensure a session is always active.
-  // In a real application, this would be handled by a proper login flow.
-  let session = await getSession();
-  if (!session) {
-    // Default to user Ananya Sharma (id: 3) if no session is found.
-    await createSession(3); 
-  }
+  // This layout is protected. A session must exist.
+  // The login flow in `validateUserCredentials` is responsible for creating the session.
+  // For demo purposes, a default session is included in `db.json`.
+  await getSession();
   
   const user = await getMainUserProfile();
 
