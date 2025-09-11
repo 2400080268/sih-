@@ -70,9 +70,9 @@ export function LoginForm() {
           name="credential"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email or University ID</FormLabel>
+              <FormLabel>University ID or Email</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. ananya.sharma@klu.ac.in or KLU2100031234" {...field} disabled={isSubmitting} />
+                <Input placeholder="e.g. KLU2100031234" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>

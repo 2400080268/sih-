@@ -81,8 +81,8 @@ export function ProfileClient({ user: initialUser }: { user: UserProfile }) {
                             <AvatarFallback>{user.initials}</AvatarFallback>
                         </Avatar>
                         <div>
-                            <CardTitle className="text-2xl">{user.name}</CardTitle>
-                            <p className="text-muted-foreground">{user.universityId}</p>
+                            <CardTitle className="text-2xl">{user.universityId}</CardTitle>
+                            <p className="text-muted-foreground">{user.name}</p>
                         </div>
                     </div>
                     <Button variant={isEditing ? "default" : "outline"} onClick={handleEditToggle} size="sm" className="gap-2">
