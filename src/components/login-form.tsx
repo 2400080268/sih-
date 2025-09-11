@@ -72,7 +72,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>University ID or Email</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. KLU2100031234" {...field} disabled={isSubmitting} />
+                <Input placeholder="Enter your ID or email" {...field} disabled={isSubmitting} />
               </FormControl>
               <FormMessage />
             </FormItem>
