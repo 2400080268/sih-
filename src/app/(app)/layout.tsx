@@ -40,16 +40,7 @@ const navItems = [
 ];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  let user = await getMainUserProfile();
-
-  if (!user) {
-    console.log("No user session found, creating one for default user.");
-    // This is a fallback for development to ensure a user is always logged in.
-    // In a real app, you'd redirect to a login page.
-    await createSession(3); 
-    user = await getMainUserProfile();
-  }
-
+  const user = await getMainUserProfile();
 
   return (
     <SidebarProvider>
