@@ -40,7 +40,7 @@ const navItems = [
   { href: '/scholarships', icon: GraduationCap, label: 'Scholarships' },
   { href: '/internships', icon: Briefcase, label: 'Internships' },
   { href: '/career', icon: Map, label: 'Career Roadmap' },
-  { href: '/how-to', icon: HelpCircle, label: 'Help & Support' },
+  { href: '/how-to', icon: HelpCircle, label: 'Non-academic Challenges' },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

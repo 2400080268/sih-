@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import type { Guide } from '@/services/guides';
 import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export function HelpAndSupportClient({ guides }: { guides: Guide[] }) {
   const { toast } = useToast();
@@ -20,8 +21,8 @@ export function HelpAndSupportClient({ guides }: { guides: Guide[] }) {
     if (!issueDescription.trim()) {
       toast({
         variant: 'destructive',
-        title: 'Issue description is empty',
-        description: 'Please describe your issue before submitting.',
+        title: 'Challenge description is empty',
+        description: 'Please describe your challenge before submitting.',
       });
       return;
     }
@@ -70,21 +71,21 @@ export function HelpAndSupportClient({ guides }: { guides: Guide[] }) {
         <CardContent>
           <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
-              <Button>Raise a Support Ticket</Button>
+              <Button>Get Help from a Senior</Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>Raise a Support Ticket</DialogTitle>
+                <DialogTitle>Describe Your Challenge</DialogTitle>
                 <DialogDescription>
-                  Describe your issue below. A senior student will review it and schedule a meeting with you.
+                  Describe your challenge below. A senior student will review it and schedule a meeting with you.
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid w-full gap-1.5">
-                  <Label htmlFor="issue-description">Your Issue</Label>
+                  <Label htmlFor="issue-description">Your Challenge</Label>
                   <Textarea
                     id="issue-description"
-                    placeholder="Please provide details about your non-academic doubt..."
+                    placeholder="Please provide details about your non-academic challenge..."
                     value={issueDescription}
                     onChange={(e) => setIssueDescription(e.target.value)}
                     rows={5}
@@ -104,6 +105,3 @@ export function HelpAndSupportClient({ guides }: { guides: Guide[] }) {
     </div>
   );
 }
-
-// Minimal Card components to avoid creating new files for this fix
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
