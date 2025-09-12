@@ -25,6 +25,20 @@
       "dob": "2003-05-15T00:00:00.000Z",
       "university": "Koneru Lakshmaiah Education Foundation (KLU)",
       "password": "password123"
+    },
+    {
+      "id": 4,
+      "name": "shaik mohammad feroz ali",
+      "email": "2400080268@kluniversity.in",
+      "university": "Koneru Lakshmaiah Education Foundation (KLU)",
+      "userId": "2400080268",
+      "dob": "2006-06-28T00:00:00.000Z",
+      "password": "2400080268",
+      "initials": "SMFA",
+      "avatarUrl": "https://picsum.photos/seed/4/100",
+      "branch": "AI&DS",
+      "year": "2nd Year",
+      "enrollmentYear": 2024
     }
   ],
   "sessions": [
