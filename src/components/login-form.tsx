@@ -41,14 +41,15 @@ export function LoginForm() {
           title: 'Login Successful',
           description: `Welcome back, ${user.name}!`,
         });
-        router.push('/dashboard');
-        router.refresh();
+        // Force a hard redirect to ensure the page reloads and session is correctly applied.
+        window.location.href = '/dashboard';
       } else {
         toast({
           variant: 'destructive',
           title: 'Login Failed',
           description: 'Invalid credentials or password.',
         });
+        setSubmitting(false);
       }
     } catch (error) {
       console.error("Login error:", error);
@@ -57,7 +58,6 @@ export function LoginForm() {
         title: 'An Error Occurred',
         description: 'Something went wrong. Please try again.',
       });
-    } finally {
       setSubmitting(false);
     }
   }
