@@ -46,7 +46,7 @@
       "email": "2400080180@kluniversity.in",
       "university": "Koneru Lakshmaiah Education Foundation (KLU)",
       "userId": "2400080180",
-      "dob": "2006-06-27T18:30:00.000Z",
+      "dob": "2006-06-28T00:00:00.000Z",
       "password": "Santosh",
       "initials": "S",
       "avatarUrl": "https://picsum.photos/seed/5/100",
@@ -55,17 +55,6 @@
       "enrollmentYear": 2024
     }
   ],
-  "sessions": [
-    {
-      "sessionId": "d0b31bfd-7628-46a9-9ee5-8a3cddef8cda",
-      "userId": 3,
-      "expires": "2025-09-19T04:43:59.678Z"
-    },
-    {
-      "sessionId": "671b598b-1542-46a7-b612-ed2814aba44a",
-      "userId": 4,
-      "expires": "2025-09-19T04:55:16.232Z"
-    }
-  ],
+  "sessions": [],
   "tickets": []
 }
