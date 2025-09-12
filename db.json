@@ -25,8 +25,28 @@
       "dob": "2003-05-15T00:00:00.000Z",
       "university": "Koneru Lakshmaiah Education Foundation (KLU)",
       "password": "password123"
+    },
+    {
+      "id": 4,
+      "name": "kalyan",
+      "email": "2300031069@kluniversity.in",
+      "university": "Koneru Lakshmaiah Education Foundation (KLU)",
+      "userId": "2300031069",
+      "dob": "2006-06-28T00:00:00.000Z",
+      "password": "2300031069",
+      "initials": "K",
+      "avatarUrl": "https://picsum.photos/seed/4/100",
+      "branch": "CSE",
+      "year": "3rd Year",
+      "enrollmentYear": 2023
     }
   ],
-  "sessions": [],
+  "sessions": [
+    {
+      "sessionId": "d0b31bfd-7628-46a9-9ee5-8a3cddef8cda",
+      "userId": 4,
+      "expires": "2025-09-19T04:43:59.678Z"
+    }
+  ],
   "tickets": []
 }

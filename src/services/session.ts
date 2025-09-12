@@ -1,9 +1,11 @@
 
+
 'use server';
 
 import { cookies } from 'next/headers';
 import { v4 as uuidv4 } from 'uuid';
 import { readDb, writeDb, type Session } from './db';
+import { redirect } from 'next/navigation';
 
 const SESSION_COOKIE_NAME = 'campus-compass-session';
 
@@ -30,6 +32,8 @@ export async function createSession(userId: number): Promise<void> {
     console.log(`Session created: ${sessionId} for user ${userId}`);
   } catch (error) {
     console.error('Failed to create session:', error);
+    // Because this can be called from a Server Component, we can't just throw.
+    // We might need a more robust error handling strategy, like redirecting to an error page.
   }
 }
 
@@ -47,20 +51,27 @@ export async function getSession(): Promise<{ userId: number; sessionId: string 
     return { userId: session.userId, sessionId: session.sessionId };
   }
   
-  // If the session is expired or not found, we can't delete the cookie here
-  // because this function is called from Server Components which can't modify cookies.
-  // We'll just return null, and the user will be treated as logged out.
-  // The cookie will be overwritten on the next successful login.
-
+  // If session is expired or not found, clear the cookie and return null.
   if (session) {
-    console.log(`Session ${sessionId} for user ${session.userId} has expired or is invalid.`);
-    // We can optionally clean up the expired session from the DB, but we won't delete the cookie.
+    console.log(`Session ${sessionId} for user ${session.userId} has expired.`);
     const updatedDb = await readDb();
     updatedDb.sessions = updatedDb.sessions.filter(s => s.sessionId !== sessionId);
     await writeDb(updatedDb);
   } else {
     console.log(`Session ID ${sessionId} not found in store.`);
   }
+
+  // Clear the invalid cookie.
+  // Note: This part might not execute if getSession is called from a component that
+  // has already started rendering. For robustness, validation should happen in middleware
+  // or a dedicated route handler if strict redirection is needed.
+  try {
+    cookies().delete(SESSION_COOKIE_NAME);
+  } catch (e) {
+    // This will error in Server Components that are not Server Actions.
+    // We can ignore it, as the user will be treated as logged out anyway.
+  }
+
 
   return null;
 }
