@@ -32,8 +32,10 @@ export async function getAvailableUniversities(): Promise<string[]> {
 
 export async function validateUserCredentials(credential: string, password_provided: string): Promise<User | null> {
     const db = await readDb();
+    const lowerCaseCredential = credential.toLowerCase();
     const user = db.users.find(u => 
-        (u.email === credential || u.userId === credential) && u.password === password_provided
+        (u.email?.toLowerCase() === lowerCaseCredential || u.userId?.toLowerCase() === lowerCaseCredential) 
+        && u.password === password_provided
     );
     if (user) {
         await createSession(user.id);

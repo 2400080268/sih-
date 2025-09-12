@@ -39,6 +39,20 @@
       "branch": "AI&DS",
       "year": "2nd Year",
       "enrollmentYear": 2024
+    },
+    {
+      "id": 5,
+      "name": "Santosh",
+      "email": "2400080180@kluniversity.in",
+      "university": "Koneru Lakshmaiah Education Foundation (KLU)",
+      "userId": "2400080180",
+      "dob": "2006-06-27T18:30:00.000Z",
+      "password": "Santosh",
+      "initials": "S",
+      "avatarUrl": "https://picsum.photos/seed/5/100",
+      "branch": "AI&DS",
+      "year": "2nd Year",
+      "enrollmentYear": 2024
     }
   ],
   "sessions": [
