@@ -29,7 +29,7 @@ import type { User as UserType } from '@/services/users';
 export function LogoutButton() {
   const router = useRouter();
 
-  const handleLogout = async (e: React.MouseEvent<HTMLAnchorElement> | React.MouseEvent<HTMLDivElement>) => {
+  const handleLogout = async (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
     await clearSession();
     router.push('/');
@@ -45,7 +45,6 @@ export function LogoutButton() {
 }
 
 export function ProfileButton({ user }: { user: UserType }) {
-  const router = useRouter();
 
   return (
     <DropdownMenu>

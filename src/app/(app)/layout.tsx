@@ -10,6 +10,8 @@ import {
   Bot,
   Megaphone,
   Goal,
+  Settings,
+  User,
 } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -27,6 +29,7 @@ import { Logo } from '@/components/logo';
 import { getMainUserProfile } from '@/services/users';
 import { NavItemWrapper, ProfileButton } from './layout-client';
 import { getSession, createSession } from '@/services/session';
+import { redirect } from 'next/navigation';
 
 
 const navItems = [
@@ -40,42 +43,24 @@ const navItems = [
 ];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  // This layout is protected. A session must exist.
-  // The login flow in `validateUserCredentials` is responsible for creating the session.
-  await getSession();
+  const session = await getSession();
+
+  if (!session) {
+    // If no session exists, it means the user is not logged in.
+    // In a real app, you'd redirect to the login page.
+    // For this demo, we'll redirect to the login page to enforce the flow.
+    redirect('/');
+  }
   
   const user = await getMainUserProfile();
 
   if (!user) {
     // This can happen if the session is for a user that was deleted.
     // Or if the DB is cleared but the cookie remains.
-    // For this app, we'll create a session for a default user if none exists.
-    // In a real app, you'd redirect to login.
-    await createSession(3); // Default user: Ananya Sharma
-    // Re-run to get the user
-    const newUser = await getMainUserProfile();
-    if (!newUser) {
-      // Still no user? Something is wrong.
-      // Maybe redirect to an error page or login.
-      // For now, we'll just render a null state.
-      return <div>Error: Could not establish a user session.</div>;
-    }
-    // Render the layout with the new user
-    return (
-      <LayoutWithUser user={newUser}>
-        {children}
-      </LayoutWithUser>
-    );
+    // Redirecting to login is the safest option.
+    redirect('/');
   }
 
-  return (
-    <LayoutWithUser user={user}>
-      {children}
-    </LayoutWithUser>
-  );
-}
-
-function LayoutWithUser({ user, children }: { user: any, children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <Sidebar>
