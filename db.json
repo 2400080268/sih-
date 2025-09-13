@@ -46,15 +46,64 @@
       "email": "2400080180@kluniversity.in",
       "university": "Koneru Lakshmaiah Education Foundation (KLU)",
       "userId": "2400080180",
-      "dob": "2006-06-28T00:00:00.000Z",
+      "dob": "2006-06-27T18:30:00.000Z",
       "password": "Santosh",
       "initials": "S",
       "avatarUrl": "https://picsum.photos/seed/5/100",
       "branch": "AI&DS",
       "year": "2nd Year",
       "enrollmentYear": 2024
+    },
+    {
+      "id": 6,
+      "name": "Hitesh V",
+      "email": "2400080256@kluniversity.in",
+      "university": "Koneru Lakshmaiah Education Foundation (KLU)",
+      "userId": "2400080256",
+      "dob": "2005-10-24T00:00:00.000Z",
+      "password": "2400080256",
+      "initials": "HV",
+      "avatarUrl": "https://picsum.photos/seed/6/100",
+      "branch": "AI&DS",
+      "year": "2nd Year",
+      "enrollmentYear": 2024
+    },
+    {
+      "id": 7,
+      "name": "Mahidhar V",
+      "email": "vmahidhar55@gmail.com",
+      "university": "Koneru Lakshmaiah Education Foundation (KLU)",
+      "userId": "2400030985",
+      "dob": "2006-03-13T00:00:00.000Z",
+      "password": "Mahi@2006",
+      "initials": "MV",
+      "avatarUrl": "https://picsum.photos/seed/7/100",
+      "branch": "CSE",
+      "year": "2nd Year",
+      "enrollmentYear": 2024
     }
   ],
-  "sessions": [],
+  "sessions": [
+    {
+      "sessionId": "d0b31bfd-7628-46a9-9ee5-8a3cddef8cda",
+      "userId": 3,
+      "expires": "2025-09-19T04:43:59.678Z"
+    },
+    {
+      "sessionId": "04c3d929-4ad0-4cf9-ab4a-047072157cce",
+      "userId": 6,
+      "expires": "2025-09-19T14:01:19.406Z"
+    },
+    {
+      "sessionId": "c2a10838-51f7-4248-b7f7-6ea56188bbc7",
+      "userId": 7,
+      "expires": "2025-09-19T14:01:45.010Z"
+    },
+    {
+      "sessionId": "ce5e6569-eab8-4b8e-8c16-1b2bbf2a3bfd",
+      "userId": 4,
+      "expires": "2025-09-19T18:28:54.266Z"
+    }
+  ],
   "tickets": []
 }

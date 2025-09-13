@@ -1,3 +1,4 @@
+
 'use server';
 
 export type Guide = {
@@ -27,6 +28,34 @@ export async function getHowToGuides(): Promise<Guide[]> {
       id: "guide4",
       title: "How to register for backlog/supplementary exams?",
       content: "1. Look for the official notification from the examination department on the college website or notice board. 2. Note the registration dates and the fee per subject. 3. Fill out the registration form available online or at the department office. 4. Pay the required fees through the specified mode (online or bank challan). 5. Submit the form and fee receipt. 6. Check the exam schedule once it's published."
+    },
+    {
+      id: "guide5",
+      title: "What questions might be asked during a hackathon?",
+      content: `Hackathon judges and mentors often ask questions to understand your project's technical depth, innovation, and viability. Be prepared for questions in these categories:
+
+**1. The Problem & Solution:**
+   - What specific problem are you solving?
+   - How does your solution address this problem effectively?
+   - Who is your target user?
+
+**2. Technical Implementation:**
+   - Can you walk us through your tech stack? Why did you choose it?
+   - What was the most challenging technical part of this project?
+   - How does your project work? Can you show us a demo?
+
+**3. Innovation & Uniqueness:**
+   - What makes your solution different from existing ones?
+   - What is the most innovative part of your project?
+
+**4. Business Viability & Future Scope:**
+   - How would you scale this project if you had more time?
+   - What is your business model? How would it make money?
+   - What are the next steps for this project after the hackathon?
+
+**5. Teamwork:**
+   - How did your team work together?
+   - What did each team member contribute?`
     }
   ];
 }
