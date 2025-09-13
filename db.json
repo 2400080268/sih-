@@ -28,7 +28,7 @@
     },
     {
       "id": 4,
-      "name": "shaik mohammad feroz ali",
+      "name": "feroz ali",
       "email": "2400080268@kluniversity.in",
       "university": "Koneru Lakshmaiah Education Foundation (KLU)",
       "userId": "2400080268",
@@ -81,6 +81,20 @@
       "branch": "CSE",
       "year": "2nd Year",
       "enrollmentYear": 2024
+    },
+    {
+      "id": 8,
+      "name": "Tanveer Shaik",
+      "email": "2400030274@kluniversity.in",
+      "university": "Koneru Lakshmaiah Education Foundation (KLU)",
+      "userId": "2400030274",
+      "dob": "2006-11-29T00:00:00.000Z",
+      "password": "tannu-4119",
+      "initials": "TS",
+      "avatarUrl": "https://picsum.photos/seed/8/100",
+      "branch": "CSE",
+      "year": "2nd Year",
+      "enrollmentYear": 2024
     }
   ],
   "sessions": [
@@ -100,9 +114,14 @@
       "expires": "2025-09-19T14:01:45.010Z"
     },
     {
-      "sessionId": "ce5e6569-eab8-4b8e-8c16-1b2bbf2a3bfd",
+      "sessionId": "58f2decf-6059-488a-baf0-e9f5984c6282",
+      "userId": 8,
+      "expires": "2025-09-20T13:31:49.538Z"
+    },
+    {
+      "sessionId": "f4531ea4-97d3-44a7-99ca-bc7de503fdef",
       "userId": 4,
-      "expires": "2025-09-19T18:28:54.266Z"
+      "expires": "2025-09-20T14:30:18.120Z"
     }
   ],
   "tickets": []
